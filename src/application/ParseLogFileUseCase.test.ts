@@ -48,4 +48,13 @@ describe('ParseLogFileUseCase', () => {
     expect(result.entries[0]?.rawLine).toBe(ERKLING_LINE)
     expect(result.entries[1]?.rawLine).toBe(SRLAU_LINE)
   })
+
+  it('reports a line without a command as a parse error', () => {
+    const invalidLine = '2025-03-03_19:49:26 INFO  Invalid log line'
+    const result = useCase.execute(invalidLine)
+    expect(result.entries).toHaveLength(0)
+    expect(result.errors).toHaveLength(1)
+    expect(result.errors[0]?.lineNumber).toBe(1)
+    expect(result.errors[0]?.rawLine).toBe(invalidLine)
+  })
 })

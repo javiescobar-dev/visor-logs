@@ -11,43 +11,62 @@ export interface ParseResult {
   errors: ParseError[]
 }
 
+type LineResult =
+  | { ok: true; entry: LogEntry }
+  | { ok: false; error: ParseError }
+
 export class ParseLogFileUseCase {
   execute(logContent: string): ParseResult {
     const entries: LogEntry[] = []
+    const errors: ParseError[] = []
     const lines = logContent.split(/\r?\n/)
 
     lines.forEach((line, index) => {
       if (line.trim() === '')
         return
 
-      entries.push(this.parseLine(line, index + 1))
+      const result = this.parseLine(line, index + 1)
+      if (result.ok) {
+        entries.push(result.entry)
+      } else {
+        errors.push(result.error)
+      }
     })
 
-    return { entries, errors: [] }
+    return { entries, errors }
   }
 
-  private parseLine(line: string, lineNumber: number): LogEntry {
+  private parseLine(line: string, lineNumber: number): LineResult {
     const indexOfCommand = line.indexOf('Command: ')
+    if (indexOfCommand === -1) {
+      return { ok: false, error: {
+          lineNumber,
+          rawLine: line,
+          reason: 'Missing command'
+        }
+      }
+    }
     const commandText = line.slice(indexOfCommand + 'Command: '.length).split(' [Player: ')[0] ?? ''
     const timestampString = line.slice(0, line.indexOf(' ')).replace('_', 'T') + 'Z'
     const timestamp = new Date(timestampString)
+
     const entry: LogEntry = {
-        lineNumber,
-        rawLine: line,
-        timestamp,
-        commandText,
-        // TODO(TDD): valores provisionales neutros; cada test nuevo sustituye uno por el parseo real
-        gm: { name: '', guidFull: '', guidLow: 0, account: 0 },
-        position: {
-          x: 0,
-          y: 0,
-          z: 0,
-          map: { id: 0, name: '' },
-          area: { id: 0, name: '' },
-          zone: null,
-        },
-        target: { kind: 'none' },
-      }
-      return entry
+      lineNumber,
+      rawLine: line,
+      timestamp,
+      commandText,
+      // TODO(TDD): valores provisionales neutros; cada test nuevo sustituye uno por el parseo real
+      gm: { name: '', guidFull: '', guidLow: 0, account: 0 },
+      position: {
+        x: 0,
+        y: 0,
+        z: 0,
+        map: { id: 0, name: '' },
+        area: { id: 0, name: '' },
+        zone: null,
+      },
+      target: { kind: 'none' },
+    }
+    return { ok: true, entry }
   }
 }
