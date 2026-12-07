@@ -80,16 +80,16 @@ describe('ParseLogFileUseCase', () => {
   })
 
   it('reports a line without valid GM information as a parse error', () => {
-    const wrongDateLine = ERKLING_LINE.replace('[Player: Erkling (GUID Full: 0x000000000010856d Type: Player Low: 1082733) (Account: 589456)', 'gm-sin-info-valida')
-    const result = useCase.execute(wrongDateLine)
+    const wrongGMLine = ERKLING_LINE.replace('[Player: Erkling (GUID Full: 0x000000000010856d Type: Player Low: 1082733) (Account: 589456)', 'gm-sin-info-valida')
+    const result = useCase.execute(wrongGMLine)
     expect(result.entries).toHaveLength(0)
     expect(result.errors).toHaveLength(1)
     expect(result.errors[0]?.reason).toBe('Invalid GM information')
     expect(result.errors[0]?.lineNumber).toBe(1)
-    expect(result.errors[0]?.rawLine).toBe(wrongDateLine)
+    expect(result.errors[0]?.rawLine).toBe(wrongGMLine)
   })
 
-  it('should parse a line with position informationcorrectly', () => {
+  it('should parse a line with position information correctly', () => {
     const result = useCase.execute(ERKLING_LINE)
     expect(result.entries).toHaveLength(1)
     const entry = result.entries[0]
@@ -103,5 +103,15 @@ describe('ParseLogFileUseCase', () => {
       zone: 'Bosque de Elwynn',
     }
     expect(entry?.position).toEqual(expected)
+  })
+
+  it('reports a line without valid position information as a parse error', () => {
+    const wrongPositionLine = ERKLING_LINE.replace('Zone: Bosque de Elwynn Selected:', 'posicion-sin-info-valida')
+    const result = useCase.execute(wrongPositionLine)
+    expect(result.entries).toHaveLength(0)
+    expect(result.errors).toHaveLength(1)
+    expect(result.errors[0]?.reason).toBe('Invalid position information')
+    expect(result.errors[0]?.lineNumber).toBe(1)
+    expect(result.errors[0]?.rawLine).toBe(wrongPositionLine)
   })
 })

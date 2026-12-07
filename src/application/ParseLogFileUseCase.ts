@@ -15,8 +15,10 @@ type LineResult =
   | { ok: true; entry: LogEntry }
   | { ok: false; error: ParseError }
 
-export class ParseLogFileUseCase {
+const GM_PATTERN = /\[Player: (?<name>.+?) \(GUID Full: (?<guidFull>0x[0-9a-f]+) Type: Player Low: (?<guidLow>\d+)\) \(Account: (?<account>\d+)\)/
+const POSITION_PATTERN = /X: (?<x>-?\d+\.?\d*) Y: (?<y>-?\d+\.?\d*) Z: (?<z>-?\d+\.?\d*) Map: (?<mapId>\d+) \((?<mapName>.+?)\) Area: (?<areaId>\d+) \((?<areaName>.+?)\) Zone: (?<zone>.+?) Selected:/
 
+export class ParseLogFileUseCase {
   execute(logContent: string): ParseResult {
     const entries: LogEntry[] = []
     const errors: ParseError[] = []
@@ -49,16 +51,16 @@ export class ParseLogFileUseCase {
       return this.fail(line, lineNumber, 'Invalid date')
     }
 
-    const GM_PATTERN = /\[Player: (?<name>.+?) \(GUID Full: (?<guidFull>0x[0-9a-f]+) Type: Player Low: (?<guidLow>\d+)\) \(Account: (?<account>\d+)\)/
-    const POSITION_PATTERN = /X: (?<x>-?\d+\.?\d*) Y: (?<y>-?\d+\.?\d*) Z: (?<z>-?\d+\.?\d*) Map: (?<mapId>\d+) \((?<mapName>.+?)\) Area: (?<areaId>\d+) \((?<areaName>.+?)\) Zone: (?<zone>.+?) Selected:/
-
     const gmMatch = line.match(GM_PATTERN)
     if (!gmMatch?.groups) {
       return this.fail(line, lineNumber, 'Invalid GM information')
     }
     const gm = gmMatch.groups
     const positionMatch = line.match(POSITION_PATTERN)
-    const position = positionMatch?.groups
+    if (!positionMatch?.groups) {
+      return this.fail(line, lineNumber, 'Invalid position information')
+    }
+    const position = positionMatch.groups
     const entry: LogEntry = {
       lineNumber,
       rawLine: line,
@@ -66,12 +68,12 @@ export class ParseLogFileUseCase {
       commandText,
       gm: { name: gm.name ?? '', guidFull: gm.guidFull ?? '', guidLow: Number(gm.guidLow ?? 0), account: Number(gm.account ?? 0) },
       position: {
-        x: Number(position?.x ?? 0),
-        y: Number(position?.y ?? 0),
-        z: Number(position?.z ?? 0),
-        map: { id: Number(position?.mapId ?? 0), name: position?.mapName ?? '' },
-        area: { id: Number(position?.areaId ?? 0), name: position?.areaName ?? '' },
-        zone: position?.zone ?? null,
+        x: Number(position.x ?? 0),
+        y: Number(position.y ?? 0),
+        z: Number(position.z ?? 0),
+        map: { id: Number(position.mapId ?? 0), name: position.mapName ?? '' },
+        area: { id: Number(position.areaId ?? 0), name: position.areaName ?? '' },
+        zone: position.zone ?? null,
       },
       target: { kind: 'none' },
     }
