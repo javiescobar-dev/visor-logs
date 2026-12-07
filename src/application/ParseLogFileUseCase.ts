@@ -14,7 +14,7 @@ export interface ParseResult {
 export class ParseLogFileUseCase {
   execute(logContent: string): ParseResult {
     const entries: LogEntry[] = []
-    const lines = logContent.split('\n')
+    const lines = logContent.split(/\r?\n/)
 
     lines.forEach((line, index) => {
       if (line.trim() === '')

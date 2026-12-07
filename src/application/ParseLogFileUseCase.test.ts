@@ -41,4 +41,11 @@ describe('ParseLogFileUseCase', () => {
     expect(result.entries[0]?.lineNumber).toBe(1)
     expect(result.entries[1]?.lineNumber).toBe(3)
   })
+
+  it('keeps rawLine intact with Windows line endings (CRLF)', () => {
+    const text = [ERKLING_LINE, '', SRLAU_LINE, ''].join('\r\n')
+    const result = useCase.execute(text)
+    expect(result.entries[0]?.rawLine).toBe(ERKLING_LINE)
+    expect(result.entries[1]?.rawLine).toBe(SRLAU_LINE)
+  })
 })
