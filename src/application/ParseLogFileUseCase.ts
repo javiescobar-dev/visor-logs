@@ -16,6 +16,11 @@ type LineResult =
   | { ok: false; error: ParseError }
 
 export class ParseLogFileUseCase {
+
+  private fail(line: string, lineNumber: number, reason: string): LineResult {
+    return { ok: false, error: { lineNumber, rawLine: line, reason } }
+  }
+
   execute(logContent: string): ParseResult {
     const entries: LogEntry[] = []
     const errors: ParseError[] = []
@@ -39,16 +44,14 @@ export class ParseLogFileUseCase {
   private parseLine(line: string, lineNumber: number): LineResult {
     const indexOfCommand = line.indexOf('Command: ')
     if (indexOfCommand === -1) {
-      return { ok: false, error: {
-          lineNumber,
-          rawLine: line,
-          reason: 'Missing command'
-        }
-      }
+      return this.fail(line, lineNumber, 'Missing command')
     }
     const commandText = line.slice(indexOfCommand + 'Command: '.length).split(' [Player: ')[0] ?? ''
     const timestampString = line.slice(0, line.indexOf(' ')).replace('_', 'T') + 'Z'
     const timestamp = new Date(timestampString)
+    if (Number.isNaN(timestamp.getTime())) {
+      return this.fail(line, lineNumber, 'Invalid date')
+    }
 
     const entry: LogEntry = {
       lineNumber,

@@ -54,7 +54,18 @@ describe('ParseLogFileUseCase', () => {
     const result = useCase.execute(invalidLine)
     expect(result.entries).toHaveLength(0)
     expect(result.errors).toHaveLength(1)
+    expect(result.errors[0]?.reason).toBe('Missing command')
     expect(result.errors[0]?.lineNumber).toBe(1)
     expect(result.errors[0]?.rawLine).toBe(invalidLine)
+  })
+
+  it('reports a line without a valid date as a parse error', () => {
+    const wrongDateLine = ERKLING_LINE.replace('2025-03-03_19:49:26', 'fecha-rota')
+    const result = useCase.execute(wrongDateLine)
+    expect(result.entries).toHaveLength(0)
+    expect(result.errors).toHaveLength(1)
+    expect(result.errors[0]?.reason).toBe('Invalid date')
+    expect(result.errors[0]?.lineNumber).toBe(1)
+    expect(result.errors[0]?.rawLine).toBe(wrongDateLine)
   })
 })
