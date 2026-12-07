@@ -33,4 +33,12 @@ describe('ParseLogFileUseCase', () => {
     expect(result.entries[1]?.commandText).toBe('die')
     expect(result.entries[1]?.timestamp.toISOString()).toBe('2025-08-06T19:48:20.000Z')
   })
+
+  it('should count lines correctly even if empty lines are present', () => {
+    const text = [ERKLING_LINE, '', SRLAU_LINE, ''].join('\n')
+    const result = useCase.execute(text)
+    expect(result.entries).toHaveLength(2)
+    expect(result.entries[0]?.lineNumber).toBe(1)
+    expect(result.entries[1]?.lineNumber).toBe(3)
+  })
 })

@@ -13,14 +13,13 @@ export interface ParseResult {
 
 export class ParseLogFileUseCase {
   execute(logContent: string): ParseResult {
-    if (!logContent) {
-      return { entries: [], errors: [] }
-    }
-
     const entries: LogEntry[] = []
     const lines = logContent.split('\n')
 
     lines.forEach((line, index) => {
+      if (line.trim() === '')
+        return
+
       entries.push(this.parseLine(line, index + 1))
     })
 
@@ -32,8 +31,7 @@ export class ParseLogFileUseCase {
     const commandText = line.slice(indexOfCommand + 'Command: '.length).split(' [Player: ')[0] ?? ''
     const timestampString = line.slice(0, line.indexOf(' ')).replace('_', 'T') + 'Z'
     const timestamp = new Date(timestampString)
-    const entry: LogEntry =
-      {
+    const entry: LogEntry = {
         lineNumber,
         rawLine: line,
         timestamp,
