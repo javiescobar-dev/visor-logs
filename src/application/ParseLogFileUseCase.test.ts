@@ -3,6 +3,7 @@ import { ParseLogFileUseCase } from './ParseLogFileUseCase'
 
 describe('ParseLogFileUseCase', () => {
   const ERKLING_LINE = '2025-03-03_19:49:26 INFO  [commands.gm] Command: ticket list [Player: Erkling (GUID Full: 0x000000000010856d Type: Player Low: 1082733) (Account: 589456) X: -8955.531250 Y: -201.840179 Z: 79.100029 Map: 0 (Eastern Kingdoms) Area: 9 (Valle de Villanorte) Zone: Bosque de Elwynn Selected:  (GUID Full: 0x0000000000000000 Type: None Low: 0)]'
+  const SRLAU_LINE ='2025-08-06_19:48:20 INFO  [commands.gm] Command: die [Player: Srlau (GUID Full: 0x000000000011a151 Type: Player Low: 1155409) (Account: 600839) X: -4724.000000 Y: -4338.534668 Z: 338.884521 Map: 0 (Eastern Kingdoms) Area: 38 (Loch Modan) Zone: Unknown Selected: Electro-cerdo (GUID Full: 0xf1300186ae04991d Type: Creature Entry: 100014  Low: 301341)]'
   const useCase = new ParseLogFileUseCase()
 
   it('should return empty results for empty input', () => {
@@ -19,5 +20,17 @@ describe('ParseLogFileUseCase', () => {
   it('should extract the date in UTC from a valid line', () => {
     const result = useCase.execute(ERKLING_LINE)
     expect(result.entries[0]?.timestamp.toISOString()).toBe('2025-03-03T19:49:26.000Z')
+  })
+
+  it('should verify multiple lines can be parsed correctly', () => {
+    const text = [ERKLING_LINE, SRLAU_LINE].join('\n')
+    const result = useCase.execute(text)
+    expect(result.entries).toHaveLength(2)
+    expect(result.entries[0]?.lineNumber).toBe(1)
+    expect(result.entries[1]?.lineNumber).toBe(2)
+    expect(result.entries[0]?.commandText).toBe('ticket list')
+    expect(result.entries[0]?.timestamp.toISOString()).toBe('2025-03-03T19:49:26.000Z')
+    expect(result.entries[1]?.commandText).toBe('die')
+    expect(result.entries[1]?.timestamp.toISOString()).toBe('2025-08-06T19:48:20.000Z')
   })
 })
