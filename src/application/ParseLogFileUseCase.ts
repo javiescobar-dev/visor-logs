@@ -17,10 +17,6 @@ type LineResult =
 
 export class ParseLogFileUseCase {
 
-  private fail(line: string, lineNumber: number, reason: string): LineResult {
-    return { ok: false, error: { lineNumber, rawLine: line, reason } }
-  }
-
   execute(logContent: string): ParseResult {
     const entries: LogEntry[] = []
     const errors: ParseError[] = []
@@ -53,13 +49,15 @@ export class ParseLogFileUseCase {
       return this.fail(line, lineNumber, 'Invalid date')
     }
 
+    const GM_PATTERN = /\[Player: (?<name>.+?) \(GUID Full: (?<guidFull>0x[0-9a-f]+) Type: Player Low: (?<guidLow>\d+)\) \(Account: (?<account>\d+)\)/
+    const gmMatch = line.match(GM_PATTERN)
+    const gm = gmMatch?.groups
     const entry: LogEntry = {
       lineNumber,
       rawLine: line,
       timestamp,
       commandText,
-      // TODO(TDD): valores provisionales neutros; cada test nuevo sustituye uno por el parseo real
-      gm: { name: '', guidFull: '', guidLow: 0, account: 0 },
+      gm: { name: gm?.name ?? '', guidFull: gm?.guidFull ?? '', guidLow: Number(gm?.guidLow ?? 0), account: Number(gm?.account ?? 0) },
       position: {
         x: 0,
         y: 0,
@@ -71,5 +69,9 @@ export class ParseLogFileUseCase {
       target: { kind: 'none' },
     }
     return { ok: true, entry }
+  }
+  
+  private fail(line: string, lineNumber: number, reason: string): LineResult {
+    return { ok: false, error: { lineNumber, rawLine: line, reason } }
   }
 }

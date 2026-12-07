@@ -68,4 +68,13 @@ describe('ParseLogFileUseCase', () => {
     expect(result.errors[0]?.lineNumber).toBe(1)
     expect(result.errors[0]?.rawLine).toBe(wrongDateLine)
   })
+
+  it('should parse a line with GM information correctly', () => {
+    const result = useCase.execute(ERKLING_LINE)
+    expect(result.entries).toHaveLength(1)
+    const entry = result.entries[0]
+    expect(entry?.gm).toEqual(
+      { name: 'Erkling', guidFull: '0x000000000010856d', guidLow: 1082733, account: 589456 }
+    )
+  })
 })
