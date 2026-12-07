@@ -51,13 +51,16 @@ export class ParseLogFileUseCase {
 
     const GM_PATTERN = /\[Player: (?<name>.+?) \(GUID Full: (?<guidFull>0x[0-9a-f]+) Type: Player Low: (?<guidLow>\d+)\) \(Account: (?<account>\d+)\)/
     const gmMatch = line.match(GM_PATTERN)
-    const gm = gmMatch?.groups
+    if (!gmMatch?.groups) {
+      return this.fail(line, lineNumber, 'Invalid GM information')
+    }
+    const gm = gmMatch.groups
     const entry: LogEntry = {
       lineNumber,
       rawLine: line,
       timestamp,
       commandText,
-      gm: { name: gm?.name ?? '', guidFull: gm?.guidFull ?? '', guidLow: Number(gm?.guidLow ?? 0), account: Number(gm?.account ?? 0) },
+      gm: { name: gm.name ?? '', guidFull: gm.guidFull ?? '', guidLow: Number(gm.guidLow ?? 0), account: Number(gm.account ?? 0) },
       position: {
         x: 0,
         y: 0,

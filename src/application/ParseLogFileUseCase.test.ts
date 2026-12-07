@@ -77,4 +77,14 @@ describe('ParseLogFileUseCase', () => {
       { name: 'Erkling', guidFull: '0x000000000010856d', guidLow: 1082733, account: 589456 }
     )
   })
+
+  it('reports a line without valid GM information as a parse error', () => {
+    const wrongDateLine = ERKLING_LINE.replace('[Player: Erkling (GUID Full: 0x000000000010856d Type: Player Low: 1082733) (Account: 589456)', 'gm-sin-info-valida')
+    const result = useCase.execute(wrongDateLine)
+    expect(result.entries).toHaveLength(0)
+    expect(result.errors).toHaveLength(1)
+    expect(result.errors[0]?.reason).toBe('Invalid GM information')
+    expect(result.errors[0]?.lineNumber).toBe(1)
+    expect(result.errors[0]?.rawLine).toBe(wrongDateLine)
+  })
 })
