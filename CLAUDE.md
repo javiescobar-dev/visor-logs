@@ -72,6 +72,15 @@ infrastructure ──► application / domain
 - Tabla: Fecha/Hora | GM | Comando (badge) | Argumentos | Objetivo (Selected) | Mapa/Área. GUIDs, Account y X/Y/Z ocultos; visibles al expandir la fila.
 - Perfiles configurables (predefinidos "Soporte/Tickets" y "Eventos" + propios): comandos de ruido, comandos comunes, comandos sensibles. Alerta = comando fuera de comunes o marcado como sensible.
 - Buscador instantáneo (texto, jugador, comando, rango de fechas) y cabecera con métricas (total líneas, comandos únicos, contador clicable de alertas).
+- Los GMs pueden escribir comandos abreviados (`go cre` = `go creature`). El log guarda el texto tal cual; la resolución al comando canónico es responsabilidad separada del parseo.
+
+### Layout de la UI (Dashboard analítico, 3 columnas)
+
+Tema oscuro suave (`bg-slate-950` / `bg-slate-900`).
+
+- **Izquierda:** sidebar colapsable de navegación (Auditoría de Logs, Configuración de Perfiles).
+- **Centro:** barra superior con buscador, filtros, selector de perfil y contador de alertas; debajo, tabla virtualizada limpia (Fecha, GM, Acción/Comando, Resultado rápido con badge de color).
+- **Derecha:** panel fijo "Detalles del Evento" con la fila seleccionada: GM + Cuenta, Ubicación/Coordenadas, Datos del Objetivo y bloque monospace con la línea de log original + botón de copiar.
 
 ## Plan de trabajo (de dentro hacia fuera)
 
