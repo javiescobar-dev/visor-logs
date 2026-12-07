@@ -114,4 +114,11 @@ describe('ParseLogFileUseCase', () => {
     expect(result.errors[0]?.lineNumber).toBe(1)
     expect(result.errors[0]?.rawLine).toBe(wrongPositionLine)
   })
+
+  it('should return null for unknown zone information', () => {
+    const result = useCase.execute(SRLAU_LINE)
+    expect(result.entries).toHaveLength(1)
+    const entry = result.entries[0]
+    expect(entry?.position.zone).toBeNull()
+  })
 })

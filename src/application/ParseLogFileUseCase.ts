@@ -73,7 +73,7 @@ export class ParseLogFileUseCase {
         z: Number(position.z ?? 0),
         map: { id: Number(position.mapId ?? 0), name: position.mapName ?? '' },
         area: { id: Number(position.areaId ?? 0), name: position.areaName ?? '' },
-        zone: position.zone ?? null,
+        zone: position.zone && position.zone !== 'Unknown' ? position.zone : null,
       },
       target: { kind: 'none' },
     }
