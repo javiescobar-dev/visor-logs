@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { ParseLogFileUseCase } from './ParseLogFileUseCase'
+import type { Position } from '../domain/LogEntry'
 
 describe('ParseLogFileUseCase', () => {
   const ERKLING_LINE = '2025-03-03_19:49:26 INFO  [commands.gm] Command: ticket list [Player: Erkling (GUID Full: 0x000000000010856d Type: Player Low: 1082733) (Account: 589456) X: -8955.531250 Y: -201.840179 Z: 79.100029 Map: 0 (Eastern Kingdoms) Area: 9 (Valle de Villanorte) Zone: Bosque de Elwynn Selected:  (GUID Full: 0x0000000000000000 Type: None Low: 0)]'
@@ -86,5 +87,21 @@ describe('ParseLogFileUseCase', () => {
     expect(result.errors[0]?.reason).toBe('Invalid GM information')
     expect(result.errors[0]?.lineNumber).toBe(1)
     expect(result.errors[0]?.rawLine).toBe(wrongDateLine)
+  })
+
+  it('should parse a line with position informationcorrectly', () => {
+    const result = useCase.execute(ERKLING_LINE)
+    expect(result.entries).toHaveLength(1)
+    const entry = result.entries[0]
+
+    const expected: Position = {
+      x: -8955.53125,
+      y: -201.840179,
+      z: 79.100029,
+      map: { id: 0, name: 'Eastern Kingdoms' },
+      area: { id: 9, name: 'Valle de Villanorte' },
+      zone: 'Bosque de Elwynn',
+    }
+    expect(entry?.position).toEqual(expected)
   })
 })
