@@ -135,4 +135,14 @@ describe('ParseLogFileUseCase', () => {
     }
     expect(entry?.target).toEqual(expected)
   })
+
+  it('reports a line without valid target information as a parse error', () => {
+    const missingTargetLine = ERKLING_LINE.replace('(GUID Full: 0x0000000000000000 Type: None Low: 0)', 'objetivo-sin-info-valida')
+    const result = useCase.execute(missingTargetLine)
+    expect(result.entries).toHaveLength(0)
+    expect(result.errors).toHaveLength(1)
+    expect(result.errors[0]?.reason).toBe('Invalid target information')
+    expect(result.errors[0]?.lineNumber).toBe(1)
+    expect(result.errors[0]?.rawLine).toBe(missingTargetLine)
+  })
 })

@@ -66,7 +66,7 @@ export class ParseLogFileUseCase {
 
     const selectedMatch = line.match(SELECTED_PATTERN)
     if (!selectedMatch?.groups) {
-      return this.fail(line, lineNumber, 'Invalid selected target information')
+      return this.fail(line, lineNumber, 'Invalid target information')
     }
     const selected = selectedMatch.groups
 
