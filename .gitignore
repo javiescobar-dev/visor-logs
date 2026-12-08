@@ -1,6 +1,12 @@
 # Logs
 logs
 *.log
+
+# Logs reales del servidor (datos de jugadores): NUNCA al repositorio
+logs_gm/
+*.rar
+*.zip
+*.7z
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
