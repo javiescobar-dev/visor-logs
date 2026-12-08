@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { ParseLogFileUseCase } from './ParseLogFileUseCase'
-import type { Position } from '../domain/LogEntry'
+import type { Position, Target } from '../domain/LogEntry'
 
 describe('ParseLogFileUseCase', () => {
   const ERKLING_LINE = '2025-03-03_19:49:26 INFO  [commands.gm] Command: ticket list [Player: Erkling (GUID Full: 0x000000000010856d Type: Player Low: 1082733) (Account: 589456) X: -8955.531250 Y: -201.840179 Z: 79.100029 Map: 0 (Eastern Kingdoms) Area: 9 (Valle de Villanorte) Zone: Bosque de Elwynn Selected:  (GUID Full: 0x0000000000000000 Type: None Low: 0)]'
@@ -120,5 +120,19 @@ describe('ParseLogFileUseCase', () => {
     expect(result.entries).toHaveLength(1)
     const entry = result.entries[0]
     expect(entry?.position.zone).toBeNull()
+  })
+
+  it('should parse a line with selected creature target information correctly', () => {
+    const result = useCase.execute(SRLAU_LINE)
+    expect(result.entries).toHaveLength(1)
+    const entry = result.entries[0]
+    const expected: Target = {
+      kind: 'creature',
+      name: 'Electro-cerdo',
+      guidFull: '0xf1300186ae04991d',
+      guidLow: 301341,
+      entry: 100014
+    }
+    expect(entry?.target).toEqual(expected)
   })
 })

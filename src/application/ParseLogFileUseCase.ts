@@ -1,4 +1,4 @@
-import type { LogEntry } from '../domain/LogEntry'
+import type { LogEntry, Target } from '../domain/LogEntry'
 
 export interface ParseError {
   lineNumber: number
@@ -17,6 +17,7 @@ type LineResult =
 
 const GM_PATTERN = /\[Player: (?<name>.+?) \(GUID Full: (?<guidFull>0x[0-9a-f]+) Type: Player Low: (?<guidLow>\d+)\) \(Account: (?<account>\d+)\)/
 const POSITION_PATTERN = /X: (?<x>-?\d+\.?\d*) Y: (?<y>-?\d+\.?\d*) Z: (?<z>-?\d+\.?\d*) Map: (?<mapId>\d+) \((?<mapName>.+?)\) Area: (?<areaId>\d+) \((?<areaName>.+?)\) Zone: (?<zone>.+?) Selected:/
+const SELECTED_PATTERN = /Selected: (?<name>.*?) \(GUID Full: (?<guidFull>0x[0-9a-f]+) Type: (?<type>\w+)(?: Entry: (?<entry>\d+))?\s+Low: (?<guidLow>\d+)\)/
 
 export class ParseLogFileUseCase {
   execute(logContent: string): ParseResult {
@@ -56,11 +57,19 @@ export class ParseLogFileUseCase {
       return this.fail(line, lineNumber, 'Invalid GM information')
     }
     const gm = gmMatch.groups
+
     const positionMatch = line.match(POSITION_PATTERN)
     if (!positionMatch?.groups) {
       return this.fail(line, lineNumber, 'Invalid position information')
     }
     const position = positionMatch.groups
+
+    const selectedMatch = line.match(SELECTED_PATTERN)
+    if (!selectedMatch?.groups) {
+      return this.fail(line, lineNumber, 'Invalid selected target information')
+    }
+    const selected = selectedMatch.groups
+
     const entry: LogEntry = {
       lineNumber,
       rawLine: line,
@@ -75,12 +84,27 @@ export class ParseLogFileUseCase {
         area: { id: Number(position.areaId ?? 0), name: position.areaName ?? '' },
         zone: position.zone && position.zone !== 'Unknown' ? position.zone : null,
       },
-      target: { kind: 'none' },
+      target: this.buildTarget(selected)
     }
     return { ok: true, entry }
   }
   
   private fail(line: string, lineNumber: number, reason: string): LineResult {
     return { ok: false, error: { lineNumber, rawLine: line, reason } }
+  }
+
+  private buildTarget(selected: Record<string, string | undefined>): Target {
+    switch (selected.type) {
+      case 'Creature':
+        return {
+          kind: 'creature',
+          name: selected.name ?? '',
+          guidFull: selected.guidFull ?? '',
+          guidLow: Number(selected.guidLow ?? 0),
+          entry: Number(selected.entry ?? 0),
+        }
+      default:
+        return { kind: 'none' }
+    }
   }
 }
