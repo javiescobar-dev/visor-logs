@@ -6,6 +6,11 @@ describe('ParseLogFileUseCase', () => {
   const ERKLING_LINE = '2025-03-03_19:49:26 INFO  [commands.gm] Command: ticket list [Player: Erkling (GUID Full: 0x000000000010856d Type: Player Low: 1082733) (Account: 589456) X: -8955.531250 Y: -201.840179 Z: 79.100029 Map: 0 (Eastern Kingdoms) Area: 9 (Valle de Villanorte) Zone: Bosque de Elwynn Selected:  (GUID Full: 0x0000000000000000 Type: None Low: 0)]'
   const SRLAU_LINE ='2025-08-06_19:48:20 INFO  [commands.gm] Command: die [Player: Srlau (GUID Full: 0x000000000011a151 Type: Player Low: 1155409) (Account: 600839) X: -4724.000000 Y: -4338.534668 Z: 338.884521 Map: 0 (Eastern Kingdoms) Area: 38 (Loch Modan) Zone: Unknown Selected: Electro-cerdo (GUID Full: 0xf1300186ae04991d Type: Creature Entry: 100014  Low: 301341)]'
   const useCase = new ParseLogFileUseCase()
+  // TODO: formato deducido del bloque GM; verificar con un log real
+  const PLAYER_TARGET_LINE_SAMPLE = ERKLING_LINE.replace(
+    'Selected:  (GUID Full: 0x0000000000000000 Type: None Low: 0)',
+    'Selected: Thrandor (GUID Full: 0x00000000000a1b2c Type: Player Low: 662316)'
+  )
 
   it('should return empty results for empty input', () => {
     const result = useCase.execute('')
@@ -160,5 +165,18 @@ describe('ParseLogFileUseCase', () => {
     const result = useCase.execute(ERKLING_LINE)
     expect(result.entries).toHaveLength(1)
     expect(result.entries[0]?.target).toEqual({ kind: 'none' })
+  })
+
+  it('should parse a line with selected player target information correctly', () => {
+    const result = useCase.execute(PLAYER_TARGET_LINE_SAMPLE)
+    expect(result.entries).toHaveLength(1)
+    const entry = result.entries[0]
+    const expected: Target = {
+      kind: 'player',
+      name: 'Thrandor',
+      guidFull: '0x00000000000a1b2c',
+      guidLow: 662316,
+    }
+    expect(entry?.target).toEqual(expected)
   })
 })

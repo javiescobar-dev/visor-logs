@@ -101,13 +101,20 @@ export class ParseLogFileUseCase {
     switch (selected.type) {
       case 'None':
         return { kind: 'none' }
+      case 'Player':
+        return {
+          kind: 'player',
+          name: selected.name ?? '',
+          guidFull: selected.guidFull ?? '',
+          guidLow: Number(selected.guidLow ?? 0)
+        }
       case 'Creature':
         return {
           kind: 'creature',
           name: selected.name ?? '',
           guidFull: selected.guidFull ?? '',
           guidLow: Number(selected.guidLow ?? 0),
-          entry: Number(selected.entry ?? 0),
+          entry: Number(selected.entry ?? 0)
         }
       default:
         return null
