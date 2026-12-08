@@ -117,7 +117,7 @@ describe('ParseLogFileUseCase', () => {
       area: { id: 9, name: 'Valle de Villanorte' },
       zone: 'Bosque de Elwynn',
     }
-    expect(entry?.position).toEqual(expected)
+    expect(entry?.origin.position).toEqual(expected)
   })
 
   it('reports a line without valid position information as a parse error', () => {
@@ -137,7 +137,7 @@ describe('ParseLogFileUseCase', () => {
     const result = useCase.execute(SRLAU_LINE)
     expect(result.entries).toHaveLength(1)
     const entry = result.entries[0]
-    expect(entry?.position.zone).toBeNull()
+    expect(entry?.origin.position.zone).toBeNull()
   })
 
   it('should parse a line with selected creature target information correctly', () => {
@@ -151,7 +151,7 @@ describe('ParseLogFileUseCase', () => {
       guidLow: 301341,
       entry: 100014,
     }
-    expect(entry?.target).toEqual(expected)
+    expect(entry?.origin.target).toEqual(expected)
   })
 
   it('reports a line without valid target information as a parse error', () => {
@@ -183,7 +183,7 @@ describe('ParseLogFileUseCase', () => {
   it('maps a None target to kind none', () => {
     const result = useCase.execute(ERKLING_LINE)
     expect(result.entries).toHaveLength(1)
-    expect(result.entries[0]?.target).toEqual({ kind: 'none' })
+    expect(result.entries[0]?.origin.target).toEqual({ kind: 'none' })
   })
 
   it('should parse a line with selected player target information correctly', () => {
@@ -196,7 +196,7 @@ describe('ParseLogFileUseCase', () => {
       guidFull: '0x00000000000a1b2c',
       guidLow: 662316,
     }
-    expect(entry?.target).toEqual(expected)
+    expect(entry?.origin.target).toEqual(expected)
   })
 
   it('should parse a line with selected pet target information correctly', () => {
@@ -210,7 +210,7 @@ describe('ParseLogFileUseCase', () => {
       guidLow: 6958,
       petNumber: 351204,
     }
-    expect(entry?.target).toEqual(expected)
+    expect(entry?.origin.target).toEqual(expected)
   })
 
   it('should parse a line with selected vehicle target information correctly', () => {
@@ -224,6 +224,6 @@ describe('ParseLogFileUseCase', () => {
       guidLow: 50,
       entry: 37813,
     }
-    expect(entry?.target).toEqual(expected)
+    expect(entry?.origin.target).toEqual(expected)
   })
 })

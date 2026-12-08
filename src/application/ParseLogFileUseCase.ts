@@ -75,6 +75,7 @@ export class ParseLogFileUseCase {
     }
 
     const entry: LogEntry = {
+      kind: 'command',
       lineNumber,
       rawLine: line,
       timestamp,
@@ -85,15 +86,18 @@ export class ParseLogFileUseCase {
         guidLow: Number(gm.guidLow ?? 0),
         account: Number(gm.account ?? 0),
       },
-      position: {
-        x: Number(position.x ?? 0),
-        y: Number(position.y ?? 0),
-        z: Number(position.z ?? 0),
-        map: { id: Number(position.mapId ?? 0), name: position.mapName ?? '' },
-        area: { id: Number(position.areaId ?? 0), name: position.areaName ?? '' },
-        zone: position.zone && position.zone !== 'Unknown' ? position.zone : null,
+      origin: {
+        kind: 'game',
+        position: {
+          x: Number(position.x ?? 0),
+          y: Number(position.y ?? 0),
+          z: Number(position.z ?? 0),
+          map: { id: Number(position.mapId ?? 0), name: position.mapName ?? '' },
+          area: { id: Number(position.areaId ?? 0), name: position.areaName ?? '' },
+          zone: position.zone && position.zone !== 'Unknown' ? position.zone : null,
+        },
+        target,
       },
-      target,
     }
     return { ok: true, entry }
   }

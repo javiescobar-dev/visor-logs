@@ -31,12 +31,14 @@ export type Target =
   | ({ kind: 'creature' | 'vehicle' } & TargetIdentity & { entry: number })
   | ({ kind: 'pet' } & TargetIdentity & { petNumber: number })
 
+export type CommandOrigin = { kind: 'game'; position: Position; target: Target }
+
 export interface LogEntry {
+  kind: 'command'
   lineNumber: number
   rawLine: string
   timestamp: Date
-  commandText: string
   gm: GameMaster
-  position: Position
-  target: Target
+  commandText: string
+  origin: CommandOrigin
 }
