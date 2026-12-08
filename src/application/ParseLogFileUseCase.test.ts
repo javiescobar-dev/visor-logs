@@ -145,4 +145,20 @@ describe('ParseLogFileUseCase', () => {
     expect(result.errors[0]?.lineNumber).toBe(1)
     expect(result.errors[0]?.rawLine).toBe(missingTargetLine)
   })
+
+  it('reports a line without valid target type information as a parse error', () => {
+    const unknownTargetLine = SRLAU_LINE.replace('Type: Creature Entry: 100014', 'Type: Vehicle Entry: 100014')
+    const result = useCase.execute(unknownTargetLine)
+    expect(result.entries).toHaveLength(0)
+    expect(result.errors).toHaveLength(1)
+    expect(result.errors[0]?.reason).toBe('Unknown target type')
+    expect(result.errors[0]?.lineNumber).toBe(1)
+    expect(result.errors[0]?.rawLine).toBe(unknownTargetLine)
+  })
+
+  it('maps a None target to kind none', () => {
+    const result = useCase.execute(ERKLING_LINE)
+    expect(result.entries).toHaveLength(1)
+    expect(result.entries[0]?.target).toEqual({ kind: 'none' })
+  })
 })

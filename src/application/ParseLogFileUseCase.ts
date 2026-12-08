@@ -69,6 +69,10 @@ export class ParseLogFileUseCase {
       return this.fail(line, lineNumber, 'Invalid target information')
     }
     const selected = selectedMatch.groups
+    const target = this.buildTarget(selected)
+    if (!target) {
+      return this.fail(line, lineNumber, 'Unknown target type')
+    }
 
     const entry: LogEntry = {
       lineNumber,
@@ -84,7 +88,7 @@ export class ParseLogFileUseCase {
         area: { id: Number(position.areaId ?? 0), name: position.areaName ?? '' },
         zone: position.zone && position.zone !== 'Unknown' ? position.zone : null,
       },
-      target: this.buildTarget(selected)
+      target
     }
     return { ok: true, entry }
   }
@@ -93,8 +97,10 @@ export class ParseLogFileUseCase {
     return { ok: false, error: { lineNumber, rawLine: line, reason } }
   }
 
-  private buildTarget(selected: Record<string, string | undefined>): Target {
+  private buildTarget(selected: Record<string, string | undefined>): Target | null {
     switch (selected.type) {
+      case 'None':
+        return { kind: 'none' }
       case 'Creature':
         return {
           kind: 'creature',
@@ -104,7 +110,7 @@ export class ParseLogFileUseCase {
           entry: Number(selected.entry ?? 0),
         }
       default:
-        return { kind: 'none' }
+        return null
     }
   }
 }
