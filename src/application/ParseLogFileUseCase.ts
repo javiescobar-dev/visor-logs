@@ -19,6 +19,7 @@ const POSITION_PATTERN =
   /X: (?<x>-?\d+\.?\d*) Y: (?<y>-?\d+\.?\d*) Z: (?<z>-?\d+\.?\d*) Map: (?<mapId>\d+) \((?<mapName>.+?)\) Area: (?<areaId>\d+) \((?<areaName>.+?)\) Zone: (?<zone>.+?) Selected:/
 const SELECTED_PATTERN =
   /Selected: (?<name>.*?) \(GUID Full: (?<guidFull>0x[0-9a-f]+) Type: (?<type>\w+)(?: Entry: (?<entry>\d+))?(?: Pet number: (?<petNumber>\d+))?\s+Low: (?<guidLow>\d+)\)/
+const WEB_PATTERN = /Web: request (?<requestId>\d+) Ticket player: (?<ticketPlayer>.+?)\]/
 
 export class ParseLogFileUseCase {
   execute(logContent: string): ParseResult {
@@ -57,6 +58,29 @@ export class ParseLogFileUseCase {
       return this.fail(line, lineNumber, 'Invalid GM information')
     }
     const gm = gmMatch.groups
+
+    const web = WEB_PATTERN.exec(line)?.groups
+    if (web) {
+      const entry: LogEntry = {
+        kind: 'command',
+        lineNumber,
+        rawLine: line,
+        timestamp,
+        commandText,
+        gm: {
+          name: gm.name ?? '',
+          guidFull: gm.guidFull ?? '',
+          guidLow: Number(gm.guidLow ?? 0),
+          account: Number(gm.account ?? 0),
+        },
+        origin: {
+          kind: 'web',
+          requestId: Number(web.requestId ?? 0),
+          ticketPlayer: web.ticketPlayer ?? null,
+        },
+      }
+      return { ok: true, entry }
+    }
 
     const positionMatch = line.match(POSITION_PATTERN)
     if (!positionMatch?.groups) {

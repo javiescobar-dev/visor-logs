@@ -31,7 +31,9 @@ export type Target =
   | ({ kind: 'creature' | 'vehicle' } & TargetIdentity & { entry: number })
   | ({ kind: 'pet' } & TargetIdentity & { petNumber: number })
 
-export type CommandOrigin = { kind: 'game'; position: Position; target: Target }
+export type CommandOrigin =
+  | { kind: 'game'; position: Position; target: Target }
+  | { kind: 'web'; requestId: number; ticketPlayer: string | null }
 
 export interface LogEntry {
   kind: 'command'

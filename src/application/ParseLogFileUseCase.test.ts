@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { ParseLogFileUseCase } from './ParseLogFileUseCase'
-import type { Position, Target } from '../domain/LogEntry'
+import type { LogEntry, CommandOrigin, Position, Target } from '../domain/LogEntry'
 
 describe('ParseLogFileUseCase', () => {
   const ERKLING_LINE =
@@ -15,6 +15,15 @@ describe('ParseLogFileUseCase', () => {
     '2019-09-06_11:46:58 INFO  [commands.gm] Command: .unaura all [Player: Morvalis (GUID Full: 0x00000000000d4e21 Type: Player Low: 871969) (Account: 41) X: -8939.805664 Y: 953.574829 Z: 117.033340 Map: 0 (Reinos del Este) Area: 1519 (Ciudad de Ventormenta) Zone: Unknown Selected: Peludo (GUID Full: 0xf14005ab24001b2e Type: Pet Pet number: 351204  Low: 6958)]'
   const VEHICLE_TARGET_LINE =
     '2026-11-15_02:55:17 INFO  [commands.gm] Command: npc info [Player: Velkaris (GUID Full: 0x0000000000005a3c Type: Player Low: 23100) (Account: 600123) X: -546.053772 Y: 2201.114014 Z: 539.292236 Map: 631 (Icecrown Citadel) Area: 4812 (Ciudadela de la Corona de Hielo) Zone: Unknown Selected: Deathbringer Saurfang (GUID Full: 0xf1500093b5000032 Type: Vehicle Entry: 37813  Low: 50)]'
+  const WEB_COMMAND_LINE =
+    '2026-11-17_13:48:22 INFO  [commands.gm] Command: ticket response append 235 hola [web:26] [Player: Velkaris (GUID Full: 0x0000000000000001 Type: Player Low: 1) (Account: 600123) Web: request 26 Ticket player: Thrandor]'
+
+  function gameOriginOf(entry: LogEntry | undefined) {
+    if (entry?.origin.kind !== 'game') {
+      throw new Error(`Expected a game origin, got ${entry?.origin.kind}`)
+    }
+    return entry.origin
+  }
 
   it('should return empty results for empty input', () => {
     const result = useCase.execute('')
@@ -117,7 +126,7 @@ describe('ParseLogFileUseCase', () => {
       area: { id: 9, name: 'Valle de Villanorte' },
       zone: 'Bosque de Elwynn',
     }
-    expect(entry?.origin.position).toEqual(expected)
+    expect(gameOriginOf(entry).position).toEqual(expected)
   })
 
   it('reports a line without valid position information as a parse error', () => {
@@ -137,7 +146,7 @@ describe('ParseLogFileUseCase', () => {
     const result = useCase.execute(SRLAU_LINE)
     expect(result.entries).toHaveLength(1)
     const entry = result.entries[0]
-    expect(entry?.origin.position.zone).toBeNull()
+    expect(gameOriginOf(entry).position.zone).toBeNull()
   })
 
   it('should parse a line with selected creature target information correctly', () => {
@@ -151,7 +160,7 @@ describe('ParseLogFileUseCase', () => {
       guidLow: 301341,
       entry: 100014,
     }
-    expect(entry?.origin.target).toEqual(expected)
+    expect(gameOriginOf(entry).target).toEqual(expected)
   })
 
   it('reports a line without valid target information as a parse error', () => {
@@ -183,7 +192,7 @@ describe('ParseLogFileUseCase', () => {
   it('maps a None target to kind none', () => {
     const result = useCase.execute(ERKLING_LINE)
     expect(result.entries).toHaveLength(1)
-    expect(result.entries[0]?.origin.target).toEqual({ kind: 'none' })
+    expect(gameOriginOf(result.entries[0]).target).toEqual({ kind: 'none' })
   })
 
   it('should parse a line with selected player target information correctly', () => {
@@ -196,7 +205,7 @@ describe('ParseLogFileUseCase', () => {
       guidFull: '0x00000000000a1b2c',
       guidLow: 662316,
     }
-    expect(entry?.origin.target).toEqual(expected)
+    expect(gameOriginOf(entry).target).toEqual(expected)
   })
 
   it('should parse a line with selected pet target information correctly', () => {
@@ -210,7 +219,7 @@ describe('ParseLogFileUseCase', () => {
       guidLow: 6958,
       petNumber: 351204,
     }
-    expect(entry?.origin.target).toEqual(expected)
+    expect(gameOriginOf(entry).target).toEqual(expected)
   })
 
   it('should parse a line with selected vehicle target information correctly', () => {
@@ -224,6 +233,18 @@ describe('ParseLogFileUseCase', () => {
       guidLow: 50,
       entry: 37813,
     }
-    expect(entry?.origin.target).toEqual(expected)
+    expect(gameOriginOf(entry).target).toEqual(expected)
+  })
+
+  it('should parse a line with web command information correctly', () => {
+    const result = useCase.execute(WEB_COMMAND_LINE)
+    expect(result.entries).toHaveLength(1)
+    const entry = result.entries[0]
+    const expected: CommandOrigin = {
+      kind: 'web',
+      requestId: 26,
+      ticketPlayer: 'Thrandor',
+    }
+    expect(entry?.origin).toEqual(expected)
   })
 })
