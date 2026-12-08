@@ -1,4 +1,4 @@
-import type { LogEntry, Target } from '../domain/LogEntry'
+import type { LogEntry, Target, CommandOrigin } from '../domain/LogEntry'
 
 export interface ParseError {
   lineNumber: number
@@ -12,6 +12,7 @@ export interface ParseResult {
 }
 
 type LineResult = { ok: true; entry: LogEntry } | { ok: false; error: ParseError }
+type OriginResult = { ok: true; origin: CommandOrigin } | { ok: false; reason: string }
 
 const GM_PATTERN =
   /\[Player: (?<name>.+?) \(GUID Full: (?<guidFull>0x[0-9a-f]+) Type: Player Low: (?<guidLow>\d+)\) \(Account: (?<account>\d+)\)/
@@ -59,43 +60,9 @@ export class ParseLogFileUseCase {
     }
     const gm = gmMatch.groups
 
-    const web = WEB_PATTERN.exec(line)?.groups
-    if (web) {
-      const entry: LogEntry = {
-        kind: 'command',
-        lineNumber,
-        rawLine: line,
-        timestamp,
-        commandText,
-        gm: {
-          name: gm.name ?? '',
-          guidFull: gm.guidFull ?? '',
-          guidLow: Number(gm.guidLow ?? 0),
-          account: Number(gm.account ?? 0),
-        },
-        origin: {
-          kind: 'web',
-          requestId: Number(web.requestId ?? 0),
-          ticketPlayer: web.ticketPlayer ?? null,
-        },
-      }
-      return { ok: true, entry }
-    }
-
-    const positionMatch = line.match(POSITION_PATTERN)
-    if (!positionMatch?.groups) {
-      return this.fail(line, lineNumber, 'Invalid position information')
-    }
-    const position = positionMatch.groups
-
-    const selectedMatch = line.match(SELECTED_PATTERN)
-    if (!selectedMatch?.groups) {
-      return this.fail(line, lineNumber, 'Invalid target information')
-    }
-    const selected = selectedMatch.groups
-    const target = this.buildTarget(selected)
-    if (!target) {
-      return this.fail(line, lineNumber, 'Unknown target type')
+    const origin = this.parseOrigin(line)
+    if (!origin.ok) {
+      return this.fail(line, lineNumber, origin.reason)
     }
 
     const entry: LogEntry = {
@@ -110,18 +77,7 @@ export class ParseLogFileUseCase {
         guidLow: Number(gm.guidLow ?? 0),
         account: Number(gm.account ?? 0),
       },
-      origin: {
-        kind: 'game',
-        position: {
-          x: Number(position.x ?? 0),
-          y: Number(position.y ?? 0),
-          z: Number(position.z ?? 0),
-          map: { id: Number(position.mapId ?? 0), name: position.mapName ?? '' },
-          area: { id: Number(position.areaId ?? 0), name: position.areaName ?? '' },
-          zone: position.zone && position.zone !== 'Unknown' ? position.zone : null,
-        },
-        target,
-      },
+      origin: origin.origin,
     }
     return { ok: true, entry }
   }
@@ -168,5 +124,47 @@ export class ParseLogFileUseCase {
       default:
         return null
     }
+  }
+
+  private parseOrigin(line: string): OriginResult {
+    const web = WEB_PATTERN.exec(line)?.groups
+    if (web) {
+      const origin: CommandOrigin = {
+        kind: 'web',
+        requestId: Number(web.requestId ?? 0),
+        ticketPlayer: web.ticketPlayer ?? null,
+      }
+      return { ok: true, origin }
+    }
+
+    const positionMatch = line.match(POSITION_PATTERN)
+    if (!positionMatch?.groups) {
+      return { ok: false, reason: 'Invalid position information' }
+    }
+    const position = positionMatch.groups
+
+    const selectedMatch = line.match(SELECTED_PATTERN)
+    if (!selectedMatch?.groups) {
+      return { ok: false, reason: 'Invalid target information' }
+    }
+    const selected = selectedMatch.groups
+    const target = this.buildTarget(selected)
+    if (!target) {
+      return { ok: false, reason: 'Unknown target type' }
+    }
+
+    const origin: CommandOrigin = {
+      kind: 'game',
+      position: {
+        x: Number(position.x ?? 0),
+        y: Number(position.y ?? 0),
+        z: Number(position.z ?? 0),
+        map: { id: Number(position.mapId ?? 0), name: position.mapName ?? '' },
+        area: { id: Number(position.areaId ?? 0), name: position.areaName ?? '' },
+        zone: position.zone && position.zone !== 'Unknown' ? position.zone : null,
+      },
+      target,
+    }
+    return { ok: true, origin }
   }
 }
