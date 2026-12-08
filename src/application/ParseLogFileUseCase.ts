@@ -11,13 +11,14 @@ export interface ParseResult {
   errors: ParseError[]
 }
 
-type LineResult =
-  | { ok: true; entry: LogEntry }
-  | { ok: false; error: ParseError }
+type LineResult = { ok: true; entry: LogEntry } | { ok: false; error: ParseError }
 
-const GM_PATTERN = /\[Player: (?<name>.+?) \(GUID Full: (?<guidFull>0x[0-9a-f]+) Type: Player Low: (?<guidLow>\d+)\) \(Account: (?<account>\d+)\)/
-const POSITION_PATTERN = /X: (?<x>-?\d+\.?\d*) Y: (?<y>-?\d+\.?\d*) Z: (?<z>-?\d+\.?\d*) Map: (?<mapId>\d+) \((?<mapName>.+?)\) Area: (?<areaId>\d+) \((?<areaName>.+?)\) Zone: (?<zone>.+?) Selected:/
-const SELECTED_PATTERN = /Selected: (?<name>.*?) \(GUID Full: (?<guidFull>0x[0-9a-f]+) Type: (?<type>\w+)(?: Entry: (?<entry>\d+))?\s+Low: (?<guidLow>\d+)\)/
+const GM_PATTERN =
+  /\[Player: (?<name>.+?) \(GUID Full: (?<guidFull>0x[0-9a-f]+) Type: Player Low: (?<guidLow>\d+)\) \(Account: (?<account>\d+)\)/
+const POSITION_PATTERN =
+  /X: (?<x>-?\d+\.?\d*) Y: (?<y>-?\d+\.?\d*) Z: (?<z>-?\d+\.?\d*) Map: (?<mapId>\d+) \((?<mapName>.+?)\) Area: (?<areaId>\d+) \((?<areaName>.+?)\) Zone: (?<zone>.+?) Selected:/
+const SELECTED_PATTERN =
+  /Selected: (?<name>.*?) \(GUID Full: (?<guidFull>0x[0-9a-f]+) Type: (?<type>\w+)(?: Entry: (?<entry>\d+))?\s+Low: (?<guidLow>\d+)\)/
 
 export class ParseLogFileUseCase {
   execute(logContent: string): ParseResult {
@@ -26,8 +27,7 @@ export class ParseLogFileUseCase {
     const lines = logContent.split(/\r?\n/)
 
     lines.forEach((line, index) => {
-      if (line.trim() === '')
-        return
+      if (line.trim() === '') return
 
       const result = this.parseLine(line, index + 1)
       if (result.ok) {
@@ -79,7 +79,12 @@ export class ParseLogFileUseCase {
       rawLine: line,
       timestamp,
       commandText,
-      gm: { name: gm.name ?? '', guidFull: gm.guidFull ?? '', guidLow: Number(gm.guidLow ?? 0), account: Number(gm.account ?? 0) },
+      gm: {
+        name: gm.name ?? '',
+        guidFull: gm.guidFull ?? '',
+        guidLow: Number(gm.guidLow ?? 0),
+        account: Number(gm.account ?? 0),
+      },
       position: {
         x: Number(position.x ?? 0),
         y: Number(position.y ?? 0),
@@ -88,11 +93,11 @@ export class ParseLogFileUseCase {
         area: { id: Number(position.areaId ?? 0), name: position.areaName ?? '' },
         zone: position.zone && position.zone !== 'Unknown' ? position.zone : null,
       },
-      target
+      target,
     }
     return { ok: true, entry }
   }
-  
+
   private fail(line: string, lineNumber: number, reason: string): LineResult {
     return { ok: false, error: { lineNumber, rawLine: line, reason } }
   }
@@ -106,7 +111,7 @@ export class ParseLogFileUseCase {
           kind: 'player',
           name: selected.name ?? '',
           guidFull: selected.guidFull ?? '',
-          guidLow: Number(selected.guidLow ?? 0)
+          guidLow: Number(selected.guidLow ?? 0),
         }
       case 'Creature':
         return {
@@ -114,7 +119,7 @@ export class ParseLogFileUseCase {
           name: selected.name ?? '',
           guidFull: selected.guidFull ?? '',
           guidLow: Number(selected.guidLow ?? 0),
-          entry: Number(selected.entry ?? 0)
+          entry: Number(selected.entry ?? 0),
         }
       default:
         return null

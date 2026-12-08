@@ -27,9 +27,9 @@ interface TargetIdentity {
 
 export type Target =
   | { kind: 'none' }
-  | { kind: 'player' } & TargetIdentity
-  | { kind: 'creature' } & TargetIdentity & { entry: number }
-  | { kind: 'pet' } & TargetIdentity
+  | ({ kind: 'player' } & TargetIdentity)
+  | ({ kind: 'creature' } & TargetIdentity & { entry: number })
+  | ({ kind: 'pet' } & TargetIdentity)
 
 export interface LogEntry {
   lineNumber: number

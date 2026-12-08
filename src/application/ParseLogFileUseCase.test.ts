@@ -1,15 +1,17 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect } from 'vitest'
 import { ParseLogFileUseCase } from './ParseLogFileUseCase'
 import type { Position, Target } from '../domain/LogEntry'
 
 describe('ParseLogFileUseCase', () => {
-  const ERKLING_LINE = '2025-03-03_19:49:26 INFO  [commands.gm] Command: ticket list [Player: Erkling (GUID Full: 0x000000000010856d Type: Player Low: 1082733) (Account: 589456) X: -8955.531250 Y: -201.840179 Z: 79.100029 Map: 0 (Eastern Kingdoms) Area: 9 (Valle de Villanorte) Zone: Bosque de Elwynn Selected:  (GUID Full: 0x0000000000000000 Type: None Low: 0)]'
-  const SRLAU_LINE ='2025-08-06_19:48:20 INFO  [commands.gm] Command: die [Player: Srlau (GUID Full: 0x000000000011a151 Type: Player Low: 1155409) (Account: 600839) X: -4724.000000 Y: -4338.534668 Z: 338.884521 Map: 0 (Eastern Kingdoms) Area: 38 (Loch Modan) Zone: Unknown Selected: Electro-cerdo (GUID Full: 0xf1300186ae04991d Type: Creature Entry: 100014  Low: 301341)]'
+  const ERKLING_LINE =
+    '2025-03-03_19:49:26 INFO  [commands.gm] Command: ticket list [Player: Erkling (GUID Full: 0x000000000010856d Type: Player Low: 1082733) (Account: 589456) X: -8955.531250 Y: -201.840179 Z: 79.100029 Map: 0 (Eastern Kingdoms) Area: 9 (Valle de Villanorte) Zone: Bosque de Elwynn Selected:  (GUID Full: 0x0000000000000000 Type: None Low: 0)]'
+  const SRLAU_LINE =
+    '2025-08-06_19:48:20 INFO  [commands.gm] Command: die [Player: Srlau (GUID Full: 0x000000000011a151 Type: Player Low: 1155409) (Account: 600839) X: -4724.000000 Y: -4338.534668 Z: 338.884521 Map: 0 (Eastern Kingdoms) Area: 38 (Loch Modan) Zone: Unknown Selected: Electro-cerdo (GUID Full: 0xf1300186ae04991d Type: Creature Entry: 100014  Low: 301341)]'
   const useCase = new ParseLogFileUseCase()
   // TODO: formato deducido del bloque GM; verificar con un log real
   const PLAYER_TARGET_LINE_SAMPLE = ERKLING_LINE.replace(
     'Selected:  (GUID Full: 0x0000000000000000 Type: None Low: 0)',
-    'Selected: Thrandor (GUID Full: 0x00000000000a1b2c Type: Player Low: 662316)'
+    'Selected: Thrandor (GUID Full: 0x00000000000a1b2c Type: Player Low: 662316)',
   )
 
   it('should return empty results for empty input', () => {
@@ -79,13 +81,19 @@ describe('ParseLogFileUseCase', () => {
     const result = useCase.execute(ERKLING_LINE)
     expect(result.entries).toHaveLength(1)
     const entry = result.entries[0]
-    expect(entry?.gm).toEqual(
-      { name: 'Erkling', guidFull: '0x000000000010856d', guidLow: 1082733, account: 589456 }
-    )
+    expect(entry?.gm).toEqual({
+      name: 'Erkling',
+      guidFull: '0x000000000010856d',
+      guidLow: 1082733,
+      account: 589456,
+    })
   })
 
   it('reports a line without valid GM information as a parse error', () => {
-    const wrongGMLine = ERKLING_LINE.replace('[Player: Erkling (GUID Full: 0x000000000010856d Type: Player Low: 1082733) (Account: 589456)', 'gm-sin-info-valida')
+    const wrongGMLine = ERKLING_LINE.replace(
+      '[Player: Erkling (GUID Full: 0x000000000010856d Type: Player Low: 1082733) (Account: 589456)',
+      'gm-sin-info-valida',
+    )
     const result = useCase.execute(wrongGMLine)
     expect(result.entries).toHaveLength(0)
     expect(result.errors).toHaveLength(1)
@@ -111,7 +119,10 @@ describe('ParseLogFileUseCase', () => {
   })
 
   it('reports a line without valid position information as a parse error', () => {
-    const wrongPositionLine = ERKLING_LINE.replace('Zone: Bosque de Elwynn Selected:', 'posicion-sin-info-valida')
+    const wrongPositionLine = ERKLING_LINE.replace(
+      'Zone: Bosque de Elwynn Selected:',
+      'posicion-sin-info-valida',
+    )
     const result = useCase.execute(wrongPositionLine)
     expect(result.entries).toHaveLength(0)
     expect(result.errors).toHaveLength(1)
@@ -136,13 +147,16 @@ describe('ParseLogFileUseCase', () => {
       name: 'Electro-cerdo',
       guidFull: '0xf1300186ae04991d',
       guidLow: 301341,
-      entry: 100014
+      entry: 100014,
     }
     expect(entry?.target).toEqual(expected)
   })
 
   it('reports a line without valid target information as a parse error', () => {
-    const missingTargetLine = ERKLING_LINE.replace('(GUID Full: 0x0000000000000000 Type: None Low: 0)', 'objetivo-sin-info-valida')
+    const missingTargetLine = ERKLING_LINE.replace(
+      '(GUID Full: 0x0000000000000000 Type: None Low: 0)',
+      'objetivo-sin-info-valida',
+    )
     const result = useCase.execute(missingTargetLine)
     expect(result.entries).toHaveLength(0)
     expect(result.errors).toHaveLength(1)
@@ -152,7 +166,10 @@ describe('ParseLogFileUseCase', () => {
   })
 
   it('reports a line without valid target type information as a parse error', () => {
-    const unknownTargetLine = SRLAU_LINE.replace('Type: Creature Entry: 100014', 'Type: Vehicle Entry: 100014')
+    const unknownTargetLine = SRLAU_LINE.replace(
+      'Type: Creature Entry: 100014',
+      'Type: Vehicle Entry: 100014',
+    )
     const result = useCase.execute(unknownTargetLine)
     expect(result.entries).toHaveLength(0)
     expect(result.errors).toHaveLength(1)
