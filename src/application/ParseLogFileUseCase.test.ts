@@ -8,11 +8,11 @@ describe('ParseLogFileUseCase', () => {
   const SRLAU_LINE =
     '2025-08-06_19:48:20 INFO  [commands.gm] Command: die [Player: Srlau (GUID Full: 0x000000000011a151 Type: Player Low: 1155409) (Account: 600839) X: -4724.000000 Y: -4338.534668 Z: 338.884521 Map: 0 (Eastern Kingdoms) Area: 38 (Loch Modan) Zone: Unknown Selected: Electro-cerdo (GUID Full: 0xf1300186ae04991d Type: Creature Entry: 100014  Low: 301341)]'
   const useCase = new ParseLogFileUseCase()
-  // TODO: formato deducido del bloque GM; verificar con un log real
-  const PLAYER_TARGET_LINE_SAMPLE = ERKLING_LINE.replace(
-    'Selected:  (GUID Full: 0x0000000000000000 Type: None Low: 0)',
-    'Selected: Thrandor (GUID Full: 0x00000000000a1b2c Type: Player Low: 662316)',
-  )
+  // Formatos verificados con logs reales; nombres, cuentas y GUIDs anonimizados
+  const PLAYER_TARGET_LINE =
+    '2023-03-14_00:36:39 INFO  [commands.gm] Command: modify speed 3 [Player: Aldrenor (GUID Full: 0x00000000000c1a2f Type: Player Low: 793135) (Account: 512999) X: 10363.208984 Y: -6387.768555 Z: 38.533588 Map: 530 (Outland) Area: 3431 (Isla del Caminante del Sol) Zone: Bosque Canción Eterna Selected: Thrandor (GUID Full: 0x00000000000a1b2c Type: Player Low: 662316)]'
+  const PET_TARGET_LINE =
+    '2019-09-06_11:46:58 INFO  [commands.gm] Command: .unaura all [Player: Morvalis (GUID Full: 0x00000000000d4e21 Type: Player Low: 871969) (Account: 41) X: -8939.805664 Y: 953.574829 Z: 117.033340 Map: 0 (Reinos del Este) Area: 1519 (Ciudad de Ventormenta) Zone: Unknown Selected: Peludo (GUID Full: 0xf14005ab24001b2e Type: Pet Pet number: 351204  Low: 6958)]'
 
   it('should return empty results for empty input', () => {
     const result = useCase.execute('')
@@ -185,7 +185,7 @@ describe('ParseLogFileUseCase', () => {
   })
 
   it('should parse a line with selected player target information correctly', () => {
-    const result = useCase.execute(PLAYER_TARGET_LINE_SAMPLE)
+    const result = useCase.execute(PLAYER_TARGET_LINE)
     expect(result.entries).toHaveLength(1)
     const entry = result.entries[0]
     const expected: Target = {
@@ -193,6 +193,20 @@ describe('ParseLogFileUseCase', () => {
       name: 'Thrandor',
       guidFull: '0x00000000000a1b2c',
       guidLow: 662316,
+    }
+    expect(entry?.target).toEqual(expected)
+  })
+
+  it('should parse a line with selected pet target information correctly', () => {
+    const result = useCase.execute(PET_TARGET_LINE)
+    expect(result.entries).toHaveLength(1)
+    const entry = result.entries[0]
+    const expected: Target = {
+      kind: 'pet',
+      name: 'Peludo',
+      guidFull: '0xf14005ab24001b2e',
+      guidLow: 6958,
+      petNumber: 351204,
     }
     expect(entry?.target).toEqual(expected)
   })

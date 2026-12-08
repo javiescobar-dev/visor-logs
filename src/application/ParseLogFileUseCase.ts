@@ -18,7 +18,7 @@ const GM_PATTERN =
 const POSITION_PATTERN =
   /X: (?<x>-?\d+\.?\d*) Y: (?<y>-?\d+\.?\d*) Z: (?<z>-?\d+\.?\d*) Map: (?<mapId>\d+) \((?<mapName>.+?)\) Area: (?<areaId>\d+) \((?<areaName>.+?)\) Zone: (?<zone>.+?) Selected:/
 const SELECTED_PATTERN =
-  /Selected: (?<name>.*?) \(GUID Full: (?<guidFull>0x[0-9a-f]+) Type: (?<type>\w+)(?: Entry: (?<entry>\d+))?\s+Low: (?<guidLow>\d+)\)/
+  /Selected: (?<name>.*?) \(GUID Full: (?<guidFull>0x[0-9a-f]+) Type: (?<type>\w+)(?: Entry: (?<entry>\d+))?(?: Pet number: (?<petNumber>\d+))?\s+Low: (?<guidLow>\d+)\)/
 
 export class ParseLogFileUseCase {
   execute(logContent: string): ParseResult {
@@ -120,6 +120,14 @@ export class ParseLogFileUseCase {
           guidFull: selected.guidFull ?? '',
           guidLow: Number(selected.guidLow ?? 0),
           entry: Number(selected.entry ?? 0),
+        }
+      case 'Pet':
+        return {
+          kind: 'pet',
+          name: selected.name ?? '',
+          guidFull: selected.guidFull ?? '',
+          guidLow: Number(selected.guidLow ?? 0),
+          petNumber: Number(selected.petNumber ?? 0),
         }
       default:
         return null
