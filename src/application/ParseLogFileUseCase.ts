@@ -129,6 +129,14 @@ export class ParseLogFileUseCase {
           guidLow: Number(selected.guidLow ?? 0),
           petNumber: Number(selected.petNumber ?? 0),
         }
+      case 'Vehicle':
+        return {
+          kind: 'vehicle',
+          name: selected.name ?? '',
+          guidFull: selected.guidFull ?? '',
+          guidLow: Number(selected.guidLow ?? 0),
+          entry: Number(selected.entry ?? 0),
+        }
       default:
         return null
     }

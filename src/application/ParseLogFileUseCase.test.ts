@@ -13,6 +13,8 @@ describe('ParseLogFileUseCase', () => {
     '2023-03-14_00:36:39 INFO  [commands.gm] Command: modify speed 3 [Player: Aldrenor (GUID Full: 0x00000000000c1a2f Type: Player Low: 793135) (Account: 512999) X: 10363.208984 Y: -6387.768555 Z: 38.533588 Map: 530 (Outland) Area: 3431 (Isla del Caminante del Sol) Zone: Bosque Canción Eterna Selected: Thrandor (GUID Full: 0x00000000000a1b2c Type: Player Low: 662316)]'
   const PET_TARGET_LINE =
     '2019-09-06_11:46:58 INFO  [commands.gm] Command: .unaura all [Player: Morvalis (GUID Full: 0x00000000000d4e21 Type: Player Low: 871969) (Account: 41) X: -8939.805664 Y: 953.574829 Z: 117.033340 Map: 0 (Reinos del Este) Area: 1519 (Ciudad de Ventormenta) Zone: Unknown Selected: Peludo (GUID Full: 0xf14005ab24001b2e Type: Pet Pet number: 351204  Low: 6958)]'
+  const VEHICLE_TARGET_LINE =
+    '2026-11-15_02:55:17 INFO  [commands.gm] Command: npc info [Player: Velkaris (GUID Full: 0x0000000000005a3c Type: Player Low: 23100) (Account: 600123) X: -546.053772 Y: 2201.114014 Z: 539.292236 Map: 631 (Icecrown Citadel) Area: 4812 (Ciudadela de la Corona de Hielo) Zone: Unknown Selected: Deathbringer Saurfang (GUID Full: 0xf1500093b5000032 Type: Vehicle Entry: 37813  Low: 50)]'
 
   it('should return empty results for empty input', () => {
     const result = useCase.execute('')
@@ -168,7 +170,7 @@ describe('ParseLogFileUseCase', () => {
   it('reports a line without valid target type information as a parse error', () => {
     const unknownTargetLine = SRLAU_LINE.replace(
       'Type: Creature Entry: 100014',
-      'Type: Vehicle Entry: 100014',
+      'Type: UNKNOWN Entry: 100014',
     )
     const result = useCase.execute(unknownTargetLine)
     expect(result.entries).toHaveLength(0)
@@ -207,6 +209,20 @@ describe('ParseLogFileUseCase', () => {
       guidFull: '0xf14005ab24001b2e',
       guidLow: 6958,
       petNumber: 351204,
+    }
+    expect(entry?.target).toEqual(expected)
+  })
+
+  it('should parse a line with selected vehicle target information correctly', () => {
+    const result = useCase.execute(VEHICLE_TARGET_LINE)
+    expect(result.entries).toHaveLength(1)
+    const entry = result.entries[0]
+    const expected: Target = {
+      kind: 'vehicle',
+      name: 'Deathbringer Saurfang',
+      guidFull: '0xf1500093b5000032',
+      guidLow: 50,
+      entry: 37813,
     }
     expect(entry?.target).toEqual(expected)
   })
