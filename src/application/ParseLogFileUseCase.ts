@@ -20,7 +20,7 @@ const POSITION_PATTERN =
   /X: (?<x>-?\d+\.?\d*) Y: (?<y>-?\d+\.?\d*) Z: (?<z>-?\d+\.?\d*) Map: (?<mapId>\d+) \((?<mapName>.+?)\) Area: (?<areaId>\d+) \((?<areaName>.+?)\) Zone: (?<zone>.+?) Selected:/
 const SELECTED_PATTERN =
   /Selected: (?<name>.*?) \(GUID Full: (?<guidFull>0x[0-9a-f]+) Type: (?<type>\w+)(?: Entry: (?<entry>\d+))?(?: Pet number: (?<petNumber>\d+))?\s+Low: (?<guidLow>\d+)\)/
-const WEB_PATTERN = /Web: request (?<requestId>\d+) Ticket player: (?<ticketPlayer>.+?)\]/
+const WEB_PATTERN = /Web: request (?<requestId>\d+)(?: Ticket player: (?<ticketPlayer>.+?))?\]/
 
 export class ParseLogFileUseCase {
   execute(logContent: string): ParseResult {

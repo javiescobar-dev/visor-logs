@@ -259,4 +259,16 @@ describe('ParseLogFileUseCase', () => {
     const result = useCase.execute(line)
     expect(result.entries[0]?.commandText).toBe('ticket response append 235 ver [web:3] hola')
   })
+
+  it('parses a web command without ticket player as null', () => {
+    const line = WEB_COMMAND_LINE.replace(' Ticket player: Thrandor', '')
+    const result = useCase.execute(line)
+    const entry = result.entries[0]
+    const expected: CommandOrigin = {
+      kind: 'web',
+      requestId: 26,
+      ticketPlayer: null,
+    }
+    expect(entry?.origin).toEqual(expected)
+  })
 })
