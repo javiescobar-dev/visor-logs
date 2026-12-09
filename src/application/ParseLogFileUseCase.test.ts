@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { ParseLogFileUseCase } from './ParseLogFileUseCase'
-import type { LogEntry, CommandOrigin, Position, Target } from '../domain/LogEntry'
+import type { ActionEntry, LogEntry, CommandOrigin, Position, Target } from '../domain/LogEntry'
 
 describe('ParseLogFileUseCase', () => {
   const ERKLING_LINE =
@@ -17,12 +17,22 @@ describe('ParseLogFileUseCase', () => {
     '2026-11-15_02:55:17 INFO  [commands.gm] Command: npc info [Player: Velkaris (GUID Full: 0x0000000000005a3c Type: Player Low: 23100) (Account: 600123) X: -546.053772 Y: 2201.114014 Z: 539.292236 Map: 631 (Icecrown Citadel) Area: 4812 (Ciudadela de la Corona de Hielo) Zone: Unknown Selected: Deathbringer Saurfang (GUID Full: 0xf1500093b5000032 Type: Vehicle Entry: 37813  Low: 50)]'
   const WEB_COMMAND_LINE =
     '2026-11-17_13:48:22 INFO  [commands.gm] Command: ticket response append 235 hola [web:26] [Player: Velkaris (GUID Full: 0x0000000000000001 Type: Player Low: 1) (Account: 600123) Web: request 26 Ticket player: Thrandor]'
+  const MAIL_MONEY_ACTION_LINE =
+    '2025-01-30_23:55:21 INFO  [commands.gm] GM Velkaris (GUID: 23100) (Account: 600123) mail money: 50000 to: Thrandor (GUID Full: 0x00000000000a1b2c Type: Player Low: 662316) (Account: 512999)'
+
+  function commandOf(entry: LogEntry | undefined) {
+    if (entry?.kind !== 'command') {
+      throw new Error(`Expected a command entry, got ${entry?.kind}`)
+    }
+    return entry
+  }
 
   function gameOriginOf(entry: LogEntry | undefined) {
-    if (entry?.origin.kind !== 'game') {
-      throw new Error(`Expected a game origin, got ${entry?.origin.kind}`)
+    const origin = commandOf(entry).origin
+    if (origin.kind !== 'game') {
+      throw new Error(`Expected a game origin, got ${origin.kind}`)
     }
-    return entry.origin
+    return origin
   }
 
   it('should return empty results for empty input', () => {
@@ -33,7 +43,7 @@ describe('ParseLogFileUseCase', () => {
 
   it('should extract the command text from a valid line', () => {
     const result = useCase.execute(ERKLING_LINE)
-    expect(result.entries[0]?.commandText).toBe('ticket list')
+    expect(commandOf(result.entries[0]).commandText).toBe('ticket list')
   })
 
   it('should extract the date in UTC from a valid line', () => {
@@ -47,9 +57,9 @@ describe('ParseLogFileUseCase', () => {
     expect(result.entries).toHaveLength(2)
     expect(result.entries[0]?.lineNumber).toBe(1)
     expect(result.entries[1]?.lineNumber).toBe(2)
-    expect(result.entries[0]?.commandText).toBe('ticket list')
+    expect(commandOf(result.entries[0]).commandText).toBe('ticket list')
     expect(result.entries[0]?.timestamp.toISOString()).toBe('2025-03-03T19:49:26.000Z')
-    expect(result.entries[1]?.commandText).toBe('die')
+    expect(commandOf(result.entries[1]).commandText).toBe('die')
     expect(result.entries[1]?.timestamp.toISOString()).toBe('2025-08-06T19:48:20.000Z')
   })
 
@@ -245,19 +255,21 @@ describe('ParseLogFileUseCase', () => {
       requestId: 26,
       ticketPlayer: 'Thrandor',
     }
-    expect(entry?.origin).toEqual(expected)
+    expect(commandOf(entry).origin).toEqual(expected)
   })
 
   it('strips the web suffix from the command text', () => {
     const result = useCase.execute(WEB_COMMAND_LINE)
     const entry = result.entries[0]
-    expect(entry?.commandText).toBe('ticket response append 235 hola')
+    expect(commandOf(entry).commandText).toBe('ticket response append 235 hola')
   })
 
   it('keeps a web-like tag written by the GM inside the command text', () => {
     const line = WEB_COMMAND_LINE.replace('hola', 'ver [web:3] hola')
     const result = useCase.execute(line)
-    expect(result.entries[0]?.commandText).toBe('ticket response append 235 ver [web:3] hola')
+    expect(commandOf(result.entries[0]).commandText).toBe(
+      'ticket response append 235 ver [web:3] hola',
+    )
   })
 
   it('parses a web command without ticket player as null', () => {
@@ -269,6 +281,21 @@ describe('ParseLogFileUseCase', () => {
       requestId: 26,
       ticketPlayer: null,
     }
-    expect(entry?.origin).toEqual(expected)
+    expect(commandOf(entry).origin).toEqual(expected)
+  })
+
+  it('parses an action correctly', () => {
+    const result = useCase.execute(MAIL_MONEY_ACTION_LINE)
+    const entry = result.entries[0]
+    const expected: ActionEntry = {
+      kind: 'action',
+      lineNumber: 1,
+      rawLine: MAIL_MONEY_ACTION_LINE,
+      timestamp: new Date('2025-01-30T23:55:21Z'),
+      gm: { name: 'Velkaris', guidFull: null, guidLow: 23100, account: 600123 },
+      actionText:
+        'mail money: 50000 to: Thrandor (GUID Full: 0x00000000000a1b2c Type: Player Low: 662316) (Account: 512999)',
+    }
+    expect(entry).toEqual(expected)
   })
 })

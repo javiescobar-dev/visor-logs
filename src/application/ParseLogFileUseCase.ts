@@ -1,4 +1,4 @@
-import type { LogEntry, Target, CommandOrigin } from '../domain/LogEntry'
+import type { ActionEntry, LogEntry, Target, CommandOrigin } from '../domain/LogEntry'
 
 export interface ParseError {
   lineNumber: number
@@ -21,6 +21,8 @@ const POSITION_PATTERN =
 const SELECTED_PATTERN =
   /Selected: (?<name>.*?) \(GUID Full: (?<guidFull>0x[0-9a-f]+) Type: (?<type>\w+)(?: Entry: (?<entry>\d+))?(?: Pet number: (?<petNumber>\d+))?\s+Low: (?<guidLow>\d+)\)/
 const WEB_PATTERN = /Web: request (?<requestId>\d+)(?: Ticket player: (?<ticketPlayer>.+?))?\]/
+const ACTION_PATTERN =
+  /\[commands\.gm\] GM (?<name>.+?) (?:\((?:GUID|Guid): (?<guidLow>\d+)\) )?\(Account: (?<account>\d+)\) (?<actionText>.+)$/
 
 export class ParseLogFileUseCase {
   execute(logContent: string): ParseResult {
@@ -43,6 +45,31 @@ export class ParseLogFileUseCase {
   }
 
   private parseLine(line: string, lineNumber: number): LineResult {
+    const timestampString = line.slice(0, line.indexOf(' ')).replace('_', 'T') + 'Z'
+    const timestamp = new Date(timestampString)
+    if (Number.isNaN(timestamp.getTime())) {
+      return this.fail(line, lineNumber, 'Invalid date')
+    }
+
+    const actionMatch = line.match(ACTION_PATTERN)
+    if (actionMatch?.groups) {
+      const action = actionMatch.groups
+      const entry: ActionEntry = {
+        kind: 'action',
+        lineNumber,
+        rawLine: line,
+        timestamp,
+        gm: {
+          name: action.name ?? '',
+          guidFull: null,
+          guidLow: action.guidLow ? Number(action.guidLow) : null,
+          account: Number(action.account ?? 0),
+        },
+        actionText: action.actionText ?? '',
+      }
+      return { ok: true, entry }
+    }
+
     const indexOfCommand = line.indexOf('Command: ')
     if (indexOfCommand === -1) {
       return this.fail(line, lineNumber, 'Missing command')
@@ -51,12 +78,6 @@ export class ParseLogFileUseCase {
     const rawCommandText =
       line.slice(indexOfCommand + 'Command: '.length).split(' [Player: ')[0] ?? ''
     const commandText = rawCommandText.replace(/ \[web:\d+\]$/, '')
-
-    const timestampString = line.slice(0, line.indexOf(' ')).replace('_', 'T') + 'Z'
-    const timestamp = new Date(timestampString)
-    if (Number.isNaN(timestamp.getTime())) {
-      return this.fail(line, lineNumber, 'Invalid date')
-    }
 
     const gmMatch = line.match(GM_PATTERN)
     if (!gmMatch?.groups) {

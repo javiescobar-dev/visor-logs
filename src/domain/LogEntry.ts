@@ -48,4 +48,9 @@ export interface CommandEntry extends LogEntryBase {
   origin: CommandOrigin
 }
 
-export type LogEntry = CommandEntry // de momento, una sola variante
+export interface ActionEntry extends LogEntryBase {
+  kind: 'action'
+  actionText: string
+}
+
+export type LogEntry = CommandEntry | ActionEntry
