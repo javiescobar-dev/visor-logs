@@ -247,4 +247,16 @@ describe('ParseLogFileUseCase', () => {
     }
     expect(entry?.origin).toEqual(expected)
   })
+
+  it('strips the web suffix from the command text', () => {
+    const result = useCase.execute(WEB_COMMAND_LINE)
+    const entry = result.entries[0]
+    expect(entry?.commandText).toBe('ticket response append 235 hola')
+  })
+
+  it('keeps a web-like tag written by the GM inside the command text', () => {
+    const line = WEB_COMMAND_LINE.replace('hola', 'ver [web:3] hola')
+    const result = useCase.execute(line)
+    expect(result.entries[0]?.commandText).toBe('ticket response append 235 ver [web:3] hola')
+  })
 })

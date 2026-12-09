@@ -47,7 +47,11 @@ export class ParseLogFileUseCase {
     if (indexOfCommand === -1) {
       return this.fail(line, lineNumber, 'Missing command')
     }
-    const commandText = line.slice(indexOfCommand + 'Command: '.length).split(' [Player: ')[0] ?? ''
+
+    const rawCommandText =
+      line.slice(indexOfCommand + 'Command: '.length).split(' [Player: ')[0] ?? ''
+    const commandText = rawCommandText.replace(/ \[web:\d+\]$/, '')
+
     const timestampString = line.slice(0, line.indexOf(' ')).replace('_', 'T') + 'Z'
     const timestamp = new Date(timestampString)
     if (Number.isNaN(timestamp.getTime())) {
