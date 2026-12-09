@@ -19,6 +19,10 @@ describe('ParseLogFileUseCase', () => {
     '2026-11-17_13:48:22 INFO  [commands.gm] Command: ticket response append 235 hola [web:26] [Player: Velkaris (GUID Full: 0x0000000000000001 Type: Player Low: 1) (Account: 600123) Web: request 26 Ticket player: Thrandor]'
   const MAIL_MONEY_ACTION_LINE =
     '2025-01-30_23:55:21 INFO  [commands.gm] GM Velkaris (GUID: 23100) (Account: 600123) mail money: 50000 to: Thrandor (GUID Full: 0x00000000000a1b2c Type: Player Low: 662316) (Account: 512999)'
+  const OWNERSHIP_ACTION_LINE =
+    '2024-08-14_12:08:44 INFO  [commands.gm] GM Velkaris (Account: 600123) changed ownership of player Thrandor (GUID Full: 0x00000000000a1b2c Type: Player Low: 662316) from account 512999 to account 600124'
+  const DEPOSIT_ACTION_LINE =
+    '2025-02-02_18:21:05 INFO  [commands.gm] GM Velkaris (Guid: 23100) (Account: 600123) deposit item: Fire Seed (Entry: 34664 Count: 20) to guild bank named: Hermandad del Alba'
 
   function commandOf(entry: LogEntry | undefined) {
     if (entry?.kind !== 'command') {
@@ -295,6 +299,36 @@ describe('ParseLogFileUseCase', () => {
       gm: { name: 'Velkaris', guidFull: null, guidLow: 23100, account: 600123 },
       actionText:
         'mail money: 50000 to: Thrandor (GUID Full: 0x00000000000a1b2c Type: Player Low: 662316) (Account: 512999)',
+    }
+    expect(entry).toEqual(expected)
+  })
+
+  it('parses an action without guidLow of GM', () => {
+    const result = useCase.execute(OWNERSHIP_ACTION_LINE)
+    const entry = result.entries[0]
+    const expected: ActionEntry = {
+      kind: 'action',
+      lineNumber: 1,
+      rawLine: OWNERSHIP_ACTION_LINE,
+      timestamp: new Date('2024-08-14T12:08:44Z'),
+      gm: { name: 'Velkaris', guidFull: null, guidLow: null, account: 600123 },
+      actionText:
+        'changed ownership of player Thrandor (GUID Full: 0x00000000000a1b2c Type: Player Low: 662316) from account 512999 to account 600124',
+    }
+    expect(entry).toEqual(expected)
+  })
+
+  it('parses an action with lowercase guidLow of GM', () => {
+    const result = useCase.execute(DEPOSIT_ACTION_LINE)
+    const entry = result.entries[0]
+    const expected: ActionEntry = {
+      kind: 'action',
+      lineNumber: 1,
+      rawLine: DEPOSIT_ACTION_LINE,
+      timestamp: new Date('2025-02-02T18:21:05Z'),
+      gm: { name: 'Velkaris', guidFull: null, guidLow: 23100, account: 600123 },
+      actionText:
+        'deposit item: Fire Seed (Entry: 34664 Count: 20) to guild bank named: Hermandad del Alba',
     }
     expect(entry).toEqual(expected)
   })
