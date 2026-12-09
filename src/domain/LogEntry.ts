@@ -14,8 +14,8 @@ export interface Position {
 
 export interface GameMaster {
   name: string
-  guidFull: string // tamaño 64 bits, usamos string en lugar de number para evitar perdida de precision
-  guidLow: number
+  guidFull: string | null // tamaño 64 bits, usamos string en lugar de number para evitar perdida de precision
+  guidLow: number | null
   account: number
 }
 
@@ -35,12 +35,17 @@ export type CommandOrigin =
   | { kind: 'game'; position: Position; target: Target }
   | { kind: 'web'; requestId: number; ticketPlayer: string | null }
 
-export interface LogEntry {
-  kind: 'command'
+export interface LogEntryBase {
   lineNumber: number
   rawLine: string
   timestamp: Date
   gm: GameMaster
+}
+
+export interface CommandEntry extends LogEntryBase {
+  kind: 'command'
   commandText: string
   origin: CommandOrigin
 }
+
+export type LogEntry = CommandEntry // de momento, una sola variante
