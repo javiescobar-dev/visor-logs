@@ -11,7 +11,14 @@ export class ApplyProfileRulesUseCase {
     if (entry.kind !== 'command') {
       return 'highlight'
     }
-    const isCommon = profile.commonCommands.some((rule) => matchesCommand(rule, entry.commandText))
-    return isCommon ? 'normal' : 'highlight'
+
+    if (this.matchesAny(profile.sensitiveCommands, entry.commandText)) return 'alert'
+    if (this.matchesAny(profile.noiseCommands, entry.commandText)) return 'noise'
+    if (this.matchesAny(profile.commonCommands, entry.commandText)) return 'normal'
+    return 'highlight'
+  }
+
+  private matchesAny(rules: string[], text: string): boolean {
+    return rules.some((rule) => matchesCommand(rule, text))
   }
 }
