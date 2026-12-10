@@ -34,4 +34,22 @@ describe('LocalStorageProfileRepository', () => {
     await repository.save(PROFILE)
     expect(await repository.findAll()).toEqual([PROFILE])
   })
+
+  it('replaces a profile saved again with the same id', async () => {
+    const repository = new LocalStorageProfileRepository(new FakeStorage())
+    const renamed: GmProfile = { ...PROFILE, name: 'Soporte y Tickets' }
+    await repository.save(PROFILE)
+    await repository.save(renamed)
+    expect(await repository.findAll()).toEqual([renamed])
+  })
+
+  it('keeps the position of an edited profile', async () => {
+    const repository = new LocalStorageProfileRepository(new FakeStorage())
+    const events: GmProfile = { ...PROFILE, id: 'events', name: 'Eventos' }
+    const renamed: GmProfile = { ...PROFILE, name: 'Soporte y Tickets' }
+    await repository.save(PROFILE)
+    await repository.save(events)
+    await repository.save(renamed)
+    expect(await repository.findAll()).toEqual([renamed, events])
+  })
 })

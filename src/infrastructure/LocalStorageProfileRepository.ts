@@ -14,16 +14,26 @@ export class LocalStorageProfileRepository implements ProfileRepository {
   async findAll(): Promise<GmProfile[]> {
     const json = this.storage.getItem(STORAGE_KEY) // texto guardado, o null si nunca se guardó nada
     if (json === null) {
-      return [] // nada guardado → lista vacía
+      return []
     }
-    const profiles: GmProfile[] = JSON.parse(json) // texto → array de perfiles
+    const profiles: GmProfile[] = JSON.parse(json)
     return profiles
   }
 
   async save(profile: GmProfile): Promise<void> {
     const profiles = await this.findAll()
-    profiles.push(profile)
-    this.storage.setItem(STORAGE_KEY, JSON.stringify(profiles)) // array - texto - guardar
+
+    // Busca la posicion del perfil usando su id
+    const existingIndex = profiles.findIndex((p) => p.id === profile.id)
+    if (existingIndex !== -1) {
+      // Si ya existe, lo sobrescribe en esa misma posición
+      profiles[existingIndex] = profile
+    } else {
+      // Si no existe, lo añade al final
+      profiles.push(profile)
+    }
+
+    this.storage.setItem(STORAGE_KEY, JSON.stringify(profiles))
   }
 
   async delete(/*id: string*/): Promise<void> {}
