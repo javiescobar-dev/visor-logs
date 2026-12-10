@@ -27,6 +27,7 @@ function actionEntry(actionText: string): ActionEntry {
 }
 
 const EMPTY_PROFILE: GmProfile = {
+  id: 'test',
   name: 'Test',
   noiseCommands: [],
   commonCommands: [],
