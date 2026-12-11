@@ -33,12 +33,16 @@ export class LocalStorageProfileRepository implements ProfileRepository {
       profiles.push(profile)
     }
 
-    this.storage.setItem(STORAGE_KEY, JSON.stringify(profiles))
+    this.writeAll(profiles)
   }
 
   async delete(id: string): Promise<void> {
     const profiles = await this.findAll()
     const updatedProfiles = profiles.filter((p) => p.id !== id)
-    this.storage.setItem(STORAGE_KEY, JSON.stringify(updatedProfiles))
+    this.writeAll(updatedProfiles)
+  }
+
+  private writeAll(profiles: GmProfile[]): void {
+    this.storage.setItem(STORAGE_KEY, JSON.stringify(profiles))
   }
 }

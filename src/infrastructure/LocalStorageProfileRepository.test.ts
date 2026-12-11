@@ -61,4 +61,11 @@ describe('LocalStorageProfileRepository', () => {
     await repository.delete(PROFILE.id)
     expect(await repository.findAll()).toEqual([events])
   })
+
+  it('keeps profiles across repository instances sharing the same storage', async () => {
+    const storage = new FakeStorage()
+    await new LocalStorageProfileRepository(storage).save(PROFILE)
+    const reloaded = new LocalStorageProfileRepository(storage)
+    expect(await reloaded.findAll()).toEqual([PROFILE])
+  })
 })
