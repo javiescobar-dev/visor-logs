@@ -52,4 +52,13 @@ describe('LocalStorageProfileRepository', () => {
     await repository.save(renamed)
     expect(await repository.findAll()).toEqual([renamed, events])
   })
+
+  it('deletes only the profile with the given id', async () => {
+    const repository = new LocalStorageProfileRepository(new FakeStorage())
+    const events: GmProfile = { ...PROFILE, id: 'events', name: 'Eventos' }
+    await repository.save(PROFILE)
+    await repository.save(events)
+    await repository.delete(PROFILE.id)
+    expect(await repository.findAll()).toEqual([events])
+  })
 })

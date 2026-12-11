@@ -36,5 +36,9 @@ export class LocalStorageProfileRepository implements ProfileRepository {
     this.storage.setItem(STORAGE_KEY, JSON.stringify(profiles))
   }
 
-  async delete(/*id: string*/): Promise<void> {}
+  async delete(id: string): Promise<void> {
+    const profiles = await this.findAll()
+    const updatedProfiles = profiles.filter((p) => p.id !== id)
+    this.storage.setItem(STORAGE_KEY, JSON.stringify(updatedProfiles))
+  }
 }
