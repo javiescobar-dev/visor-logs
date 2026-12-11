@@ -1,11 +1,18 @@
 import { useRef } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import type { LogEntry } from '../domain/LogEntry'
+import type { ClassifiedEntry, Classification } from '../domain/GmProfile'
 
 const ROW_HEIGHT = 32
 
+const ROW_STYLES: Record<Classification, string> = {
+  noise: 'text-slate-600',
+  normal: 'text-slate-300',
+  highlight: 'text-amber-200',
+  alert: 'text-rose-300 bg-rose-950/40',
+}
+
 interface EntryTableProps {
-  entries: LogEntry[]
+  entries: ClassifiedEntry[]
 }
 
 export function EntryTable({ entries }: EntryTableProps) {
@@ -22,12 +29,13 @@ export function EntryTable({ entries }: EntryTableProps) {
     <div ref={scrollRef} className="h-[600px] overflow-auto">
       <div className="relative" style={{ height: virtualizer.getTotalSize() }}>
         {virtualizer.getVirtualItems().map((item) => {
-          const entry = entries[item.index]
-          if (!entry) return null
+          const row = entries[item.index]
+          if (!row) return null
+          const { entry, classification } = row
           return (
             <div
               key={entry.lineNumber}
-              className="absolute left-0 flex w-full gap-4"
+              className={`absolute left-0 flex w-full gap-4 ${ROW_STYLES[classification]}`}
               style={{ height: ROW_HEIGHT, transform: `translateY(${item.start}px)` }}
             >
               <div className="w-56 shrink-0">{entry.timestamp.toISOString()}</div>

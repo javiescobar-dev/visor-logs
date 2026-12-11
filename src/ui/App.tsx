@@ -1,11 +1,25 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import type { ParseResult } from '../application/ParseLogFileUseCase'
-import { parseLogFile } from './composition'
+import { applyProfileRules, parseLogFile } from './composition'
 import { EntryTable } from './EntryTable'
+import type { GmProfile } from '../domain/GmProfile'
+
+// TODO: temporal, hasta tener el selector de perfiles
+const TEMP_PROFILE: GmProfile = {
+  id: 'temp',
+  name: 'Temporal',
+  noiseCommands: ['go creature', 'go gameobject'],
+  commonCommands: ['ticket list', 'ticket complete', 'ticket response', 'ticket viewid'],
+  sensitiveCommands: ['damage', 'add item', 'modify money', 'ban'],
+}
 
 function App() {
   const [result, setResult] = useState<ParseResult | null>(null)
+  const classified = useMemo(
+    () => (result ? applyProfileRules.execute(result.entries, TEMP_PROFILE) : []),
+    [result],
+  )
 
   async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
@@ -23,7 +37,7 @@ function App() {
           <p>
             {result.entries.length} entradas, {result.errors.length} errores
           </p>
-          <EntryTable entries={result.entries} />
+          <EntryTable entries={classified} />
         </>
       )}
     </main>
