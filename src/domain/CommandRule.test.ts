@@ -34,6 +34,14 @@ describe('matchesCommand', () => {
     expect(matchesCommand('ticket list', '')).toBe(false)
   })
 
+  it('does not match an empty text with a one-word rule', () => {
+    expect(matchesCommand('die', '')).toBe(false)
+  })
+
+  it('does not match with an empty rule', () => {
+    expect(matchesCommand('', 'die')).toBe(false)
+  })
+
   it('numeric words should match exactly', () => {
     expect(matchesCommand('additem 54213', 'additem 54')).toBe(false)
   })
