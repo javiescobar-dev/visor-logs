@@ -33,4 +33,21 @@ describe('LoadProfilesUseCase', () => {
     await new LoadProfilesUseCase(repository).execute()
     expect(repository.profiles).toEqual(DEFAULT_PROFILES)
   })
+
+  it('returns existing profiles without seeding the defaults', async () => {
+    const custom: GmProfile = {
+      id: 'custom',
+      name: 'Mi perfil',
+      noiseCommands: [],
+      commonCommands: ['ticket'],
+      sensitiveCommands: [],
+    }
+    const repository = new InMemoryProfileRepository()
+    repository.profiles = [custom]
+
+    const result = await new LoadProfilesUseCase(repository).execute()
+
+    expect(result).toEqual([custom])
+    expect(repository.profiles).toEqual([custom])
+  })
 })
