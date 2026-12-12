@@ -11,7 +11,12 @@ export class LoadProfilesUseCase {
 
   async execute(): Promise<GmProfile[]> {
     const profiles = await this.repository.findAll()
-    if (profiles.length === 0) return DEFAULT_PROFILES
+    if (profiles.length === 0) {
+      for (const p of DEFAULT_PROFILES) {
+        await this.repository.save(p)
+      }
+      return DEFAULT_PROFILES
+    }
     return profiles
   }
 }

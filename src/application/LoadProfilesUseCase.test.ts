@@ -27,4 +27,10 @@ describe('LoadProfilesUseCase', () => {
     const useCase = new LoadProfilesUseCase(repository)
     expect(await useCase.execute()).toEqual(DEFAULT_PROFILES)
   })
+
+  it('saves the default profiles when the repository is empty', async () => {
+    const repository = new InMemoryProfileRepository()
+    await new LoadProfilesUseCase(repository).execute()
+    expect(repository.profiles).toEqual(DEFAULT_PROFILES)
+  })
 })
