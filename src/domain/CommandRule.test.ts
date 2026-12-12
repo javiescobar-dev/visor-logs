@@ -33,4 +33,8 @@ describe('matchesCommand', () => {
   it('does not match with empty command text', () => {
     expect(matchesCommand('ticket list', '')).toBe(false)
   })
+
+  it('numeric words should match exactly', () => {
+    expect(matchesCommand('additem 54213', 'additem 54')).toBe(false)
+  })
 })
