@@ -97,4 +97,41 @@ describe('ApplyProfileRulesUseCase', () => {
     const result = useCase.execute([entry], profile)
     expect(result).toEqual([{ entry, classification: 'noise' }])
   })
+
+  it('lets a more specific common rule beat a general sensitive rule', () => {
+    const profile: GmProfile = {
+      ...EMPTY_PROFILE,
+      commonCommands: ['additem 45047'],
+      sensitiveCommands: ['additem'],
+    }
+    const entry = commandEntry('add 45047')
+    const result = useCase.execute([entry], profile)
+    expect(result).toEqual([{ entry, classification: 'normal' }])
+  })
+
+  it('uses the length of the matching rule, not of other rules in the list', () => {
+    const profile: GmProfile = {
+      ...EMPTY_PROFILE,
+      commonCommands: ['additem 45047', 'appear'], // la que encaja no es la última
+      sensitiveCommands: ['additem'],
+    }
+    const entry = commandEntry('add 45047')
+    const result = useCase.execute([entry], profile)
+    expect(result).toEqual([{ entry, classification: 'normal' }])
+  })
+
+  it('in case of match, should return the most matching words rule', () => {
+    const profile: GmProfile = {
+      ...EMPTY_PROFILE,
+      commonCommands: ['additem 45047', 'additem'],
+      sensitiveCommands: ['additem'],
+    }
+    let entry = commandEntry('add 45047')
+    let result = useCase.execute([entry], profile)
+    expect(result).toEqual([{ entry, classification: 'normal' }])
+
+    entry = commandEntry('additem 99999')
+    result = useCase.execute([entry], profile)
+    expect(result).toEqual([{ entry, classification: 'alert' }])
+  })
 })

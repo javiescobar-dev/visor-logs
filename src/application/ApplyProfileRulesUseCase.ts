@@ -12,13 +12,23 @@ export class ApplyProfileRulesUseCase {
       return 'highlight'
     }
 
-    if (this.matchesAny(profile.sensitiveCommands, entry.commandText)) return 'alert'
-    if (this.matchesAny(profile.noiseCommands, entry.commandText)) return 'noise'
-    if (this.matchesAny(profile.commonCommands, entry.commandText)) return 'normal'
-    return 'highlight'
+    const sensitive = this.bestMatch(profile.sensitiveCommands, entry.commandText)
+    const noise = this.bestMatch(profile.noiseCommands, entry.commandText)
+    const common = this.bestMatch(profile.commonCommands, entry.commandText)
+
+    const best = Math.max(sensitive, noise, common)
+    if (best === 0) return 'highlight' // ninguna regla encaja
+    if (sensitive === best) return 'alert' // en caso de empate, el orden de siempre decide
+    if (noise === best) return 'noise'
+    return 'normal'
   }
 
-  private matchesAny(rules: string[], text: string): boolean {
-    return rules.some((rule) => matchesCommand(rule, text))
+  private bestMatch(rules: string[], text: string): number {
+    let best = 0
+    for (const rule of rules) {
+      const words = rule.trim().split(/\s+/).length
+      if (matchesCommand(rule, text)) best = Math.max(best, words)
+    }
+    return best
   }
 }
