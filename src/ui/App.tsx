@@ -4,6 +4,7 @@ import type { ParseResult } from '../application/ParseLogFileUseCase'
 import { applyProfileRules, loadProfiles, parseLogFile } from './composition'
 import { EntryTable } from './EntryTable'
 import type { GmProfile } from '../domain/GmProfile'
+import { Sidebar } from './Sidebar'
 
 function App() {
   // estado
@@ -35,13 +36,7 @@ function App() {
   return (
     <div className="flex h-screen bg-slate-950 text-slate-200">
       {/* Izquierda: navegación */}
-      <aside className="w-56 shrink-0 border-r border-slate-800 bg-slate-900 p-4">
-        <h1 className="text-lg font-semibold text-violet-300">Visor de Logs GM</h1>
-        <nav className="mt-6 flex flex-col gap-1 text-sm">
-          <span className="rounded bg-slate-800 px-3 py-2">Auditoría de Logs</span>
-          <span className="px-3 py-2 text-slate-500">Configuración de Perfiles</span>
-        </nav>
-      </aside>
+      <Sidebar />
 
       {/* Centro: barra superior + tabla */}
       <main className="flex min-w-0 flex-1 flex-col">
