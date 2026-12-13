@@ -15,15 +15,28 @@ export class ApplyProfileRulesUseCase {
       noise: profile.noiseCommands.map(toWords),
       common: profile.commonCommands.map(toWords),
     }
-    return entries.map((entry) => ({ entry, classification: this.classify(entry, rules) }))
+    const cache = new Map<string, Classification>()
+    return entries.map((entry) => ({ entry, classification: this.classify(entry, rules, cache) }))
   }
 
-  private classify(entry: LogEntry, rules: CompiledRules): Classification {
+  private classify(
+    entry: LogEntry,
+    rules: CompiledRules,
+    cache: Map<string, Classification>,
+  ): Classification {
     if (entry.kind !== 'command') {
       return 'highlight'
     }
+    const cached = cache.get(entry.commandText)
+    if (cached !== undefined) return cached
 
-    const words = toWords(entry.commandText)
+    const classification = this.classifyCommand(entry.commandText, rules)
+    cache.set(entry.commandText, classification)
+    return classification
+  }
+
+  private classifyCommand(commandText: string, rules: CompiledRules): Classification {
+    const words = toWords(commandText)
     const sensitive = this.bestMatch(rules.sensitive, words)
     const noise = this.bestMatch(rules.noise, words)
     const common = this.bestMatch(rules.common, words)

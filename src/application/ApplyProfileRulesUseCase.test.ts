@@ -134,4 +134,13 @@ describe('ApplyProfileRulesUseCase', () => {
     result = useCase.execute([entry], profile)
     expect(result).toEqual([{ entry, classification: 'alert' }])
   })
+
+  it('does not reuse classifications from a previous profile', () => {
+    const strict: GmProfile = { ...EMPTY_PROFILE, sensitiveCommands: ['additem'] }
+    const relaxed: GmProfile = { ...EMPTY_PROFILE, commonCommands: ['additem'] }
+    const entry = commandEntry('add 45047')
+
+    expect(useCase.execute([entry], strict)).toEqual([{ entry, classification: 'alert' }])
+    expect(useCase.execute([entry], relaxed)).toEqual([{ entry, classification: 'normal' }])
+  })
 })
