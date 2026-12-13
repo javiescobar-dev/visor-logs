@@ -1,20 +1,32 @@
 import type { LogEntry } from '../domain/LogEntry'
 import type { GmProfile, ClassifiedEntry, Classification } from '../domain/GmProfile'
-import { matchesCommand } from '../domain/CommandRule'
+import { matchesWords, toWords } from '../domain/CommandRule'
+
+interface CompiledRules {
+  sensitive: string[][]
+  noise: string[][]
+  common: string[][]
+}
 
 export class ApplyProfileRulesUseCase {
   execute(entries: LogEntry[], profile: GmProfile): ClassifiedEntry[] {
-    return entries.map((entry) => ({ entry, classification: this.classify(entry, profile) }))
+    const rules: CompiledRules = {
+      sensitive: profile.sensitiveCommands.map(toWords),
+      noise: profile.noiseCommands.map(toWords),
+      common: profile.commonCommands.map(toWords),
+    }
+    return entries.map((entry) => ({ entry, classification: this.classify(entry, rules) }))
   }
 
-  private classify(entry: LogEntry, profile: GmProfile): Classification {
+  private classify(entry: LogEntry, rules: CompiledRules): Classification {
     if (entry.kind !== 'command') {
       return 'highlight'
     }
 
-    const sensitive = this.bestMatch(profile.sensitiveCommands, entry.commandText)
-    const noise = this.bestMatch(profile.noiseCommands, entry.commandText)
-    const common = this.bestMatch(profile.commonCommands, entry.commandText)
+    const words = toWords(entry.commandText)
+    const sensitive = this.bestMatch(rules.sensitive, words)
+    const noise = this.bestMatch(rules.noise, words)
+    const common = this.bestMatch(rules.common, words)
 
     const best = Math.max(sensitive, noise, common)
     if (best === 0) return 'highlight' // ninguna regla encaja
@@ -23,11 +35,10 @@ export class ApplyProfileRulesUseCase {
     return 'normal'
   }
 
-  private bestMatch(rules: string[], text: string): number {
+  private bestMatch(rules: string[][], words: string[]): number {
     let best = 0
-    for (const rule of rules) {
-      const words = rule.trim().split(/\s+/).length
-      if (matchesCommand(rule, text)) best = Math.max(best, words)
+    for (const ruleWords of rules) {
+      if (matchesWords(ruleWords, words)) best = Math.max(best, ruleWords.length)
     }
     return best
   }
