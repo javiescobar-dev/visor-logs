@@ -5,12 +5,15 @@ import { applyProfileRules, loadProfiles, parseLogFile } from './composition'
 import { EntryTable } from './EntryTable'
 import type { GmProfile } from '../domain/GmProfile'
 import { Sidebar } from './Sidebar'
+import type { LogEntry } from '../domain/LogEntry'
+import { EntryDetails } from './EntryDetails'
 
 function App() {
   // estado
   const [result, setResult] = useState<ParseResult | null>(null)
   const [profiles, setProfiles] = useState<GmProfile[]>([])
   const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null)
+  const [selectedEntry, setSelectedEntry] = useState<LogEntry | null>(null)
 
   // valores calculados a partir del estado seleccionado
   const activeProfile = profiles.find((p) => p.id === selectedProfileId) ?? profiles[0]
@@ -31,6 +34,7 @@ function App() {
     if (!file) return
     const text = await file.text()
     setResult(parseLogFile.execute(text))
+    setSelectedEntry(null)
   }
 
   return (
@@ -60,13 +64,18 @@ function App() {
           )}
         </header>
         <div className="min-h-0 flex-1 p-4">
-          <EntryTable entries={classified} />
+          <EntryTable
+            entries={classified}
+            selectedEntry={selectedEntry}
+            onSelect={setSelectedEntry}
+          />
         </div>
       </main>
 
       {/* Derecha: detalles (de momento, solo el título) */}
       <aside className="w-96 shrink-0 border-l border-slate-800 bg-slate-900 p-4">
         <h2 className="text-sm font-semibold text-slate-400">Detalles del Evento</h2>
+        <EntryDetails entry={selectedEntry} />
       </aside>
     </div>
   )
