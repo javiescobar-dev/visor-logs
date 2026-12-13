@@ -26,7 +26,7 @@ export function EntryTable({ entries }: EntryTableProps) {
   })
 
   return (
-    <div ref={scrollRef} className="h-[600px] overflow-auto">
+    <div ref={scrollRef} className="h-full overflow-auto">
       <div className="relative" style={{ height: virtualizer.getTotalSize() }}>
         {virtualizer.getVirtualItems().map((item) => {
           const row = entries[item.index]
