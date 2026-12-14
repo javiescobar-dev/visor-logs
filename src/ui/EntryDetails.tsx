@@ -79,7 +79,8 @@ export function EntryDetails({ entry }: EntryDetailsProps) {
           ) : (
             <DetailSection title="Panel Web">
               <p>
-                RequestId: {entry.origin.requestId}, TicketPlayer: {entry.origin.ticketPlayer ?? '—'}
+                RequestId: {entry.origin.requestId}, TicketPlayer:{' '}
+                {entry.origin.ticketPlayer ?? '—'}
               </p>
             </DetailSection>
           )}
