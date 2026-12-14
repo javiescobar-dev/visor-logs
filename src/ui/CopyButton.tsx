@@ -1,0 +1,27 @@
+import { useState } from 'react'
+import { Check, Copy } from 'lucide-react'
+
+interface CopyButtonProps {
+  text: string
+}
+
+export function CopyButton({ text }: CopyButtonProps) {
+  const [copied, setCopied] = useState(false)
+
+  async function handleClick() {
+    await navigator.clipboard.writeText(text)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
+
+  return (
+    <button
+      onClick={handleClick}
+      title="Copiar al portapapeles"
+      className="flex items-center gap-1 text-xs text-violet-300 hover:text-violet-200"
+    >
+      {copied ? <Check size={14} /> : <Copy size={14} />}
+      {copied ? '¡Copiado!' : 'Copiar'}
+    </button>
+  )
+}
