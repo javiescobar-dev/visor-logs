@@ -3,10 +3,13 @@ import type { ChangeEvent } from 'react'
 import type { ParseResult } from '../application/ParseLogFileUseCase'
 import { applyProfileRules, loadProfiles, parseLogFile } from './composition'
 import { EntryTable } from './EntryTable'
-import type { GmProfile } from '../domain/GmProfile'
+import type { Classification, GmProfile } from '../domain/GmProfile'
 import { Sidebar } from './Sidebar'
 import type { LogEntry } from '../domain/LogEntry'
 import { EntryDetails } from './EntryDetails'
+import { summarizeAudit } from '../domain/AuditSummary'
+import { filterEntries } from '../application/filterEntries'
+import { SummaryBar } from './SummaryBar'
 
 function App() {
   // estado
@@ -14,6 +17,7 @@ function App() {
   const [profiles, setProfiles] = useState<GmProfile[]>([])
   const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null)
   const [selectedEntry, setSelectedEntry] = useState<LogEntry | null>(null)
+  const [classificationFilter, setClassificationFilter] = useState<Classification | null>(null)
 
   // valores calculados a partir del estado seleccionado
   const activeProfile = profiles.find((p) => p.id === selectedProfileId) ?? profiles[0]
@@ -28,6 +32,11 @@ function App() {
     () => (result && activeProfile ? applyProfileRules.execute(result.entries, activeProfile) : []),
     [result, activeProfile],
   )
+  const summary = useMemo(() => summarizeAudit(classified), [classified])
+  const visibleEntries = useMemo(
+    () => filterEntries(classified, { classification: classificationFilter }),
+    [classified, classificationFilter],
+  )
 
   async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
@@ -37,6 +46,9 @@ function App() {
     setSelectedEntry(null)
   }
 
+  function toggleClassificationFilter(classification: Classification) {
+    setClassificationFilter((current) => (current === classification ? null : classification))
+  }
   return (
     <div className="flex h-screen bg-slate-950 text-slate-200">
       {/* Izquierda: navegación */}
@@ -58,14 +70,17 @@ function App() {
             ))}
           </select>
           {result && (
-            <p>
-              {result.entries.length} entradas, {result.errors.length} errores
-            </p>
+            <SummaryBar
+              summary={summary}
+              errorCount={result.errors.length}
+              activeFilter={classificationFilter}
+              onToggleFilter={toggleClassificationFilter}
+            />
           )}
         </header>
         <div className="min-h-0 flex-1 p-4">
           <EntryTable
-            entries={classified}
+            entries={visibleEntries}
             selectedEntry={selectedEntry}
             onSelect={setSelectedEntry}
           />
