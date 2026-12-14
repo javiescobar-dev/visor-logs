@@ -1,19 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { summarizeAudit } from './AuditSummary'
 import type { ClassifiedEntry } from './GmProfile'
-import type { CommandEntry } from './LogEntry'
-
-function commandEntry(commandText: string): CommandEntry {
-  return {
-    kind: 'command',
-    lineNumber: 1,
-    rawLine: '',
-    timestamp: new Date(0),
-    gm: { name: '', guidFull: null, guidLow: null, account: 0 },
-    commandText,
-    origin: { kind: 'web', requestId: 0, ticketPlayer: null },
-  }
-}
+import { commandEntry } from '../testing/fixures'
 
 describe('summarizeAudit', () => {
   it('returns zero for every classification when there are no entries', () => {
