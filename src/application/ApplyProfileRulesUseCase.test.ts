@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { ApplyProfileRulesUseCase } from './ApplyProfileRulesUseCase'
 import type { GmProfile } from '../domain/GmProfile'
-import { commandEntry, actionEntry } from '../testing/fixures'
+import { commandEntry, actionEntry } from '../testing/fixtures'
 
 const EMPTY_PROFILE: GmProfile = {
   id: 'test',

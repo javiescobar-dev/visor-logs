@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { summarizeAudit } from './AuditSummary'
 import type { ClassifiedEntry } from './GmProfile'
-import { commandEntry } from '../testing/fixures'
+import { commandEntry } from '../testing/fixtures'
 
 describe('summarizeAudit', () => {
   it('returns zero for every classification when there are no entries', () => {
