@@ -1,29 +1,9 @@
 import type { LogEntry, Target } from '../domain/LogEntry'
-import type { ReactNode } from 'react'
 import { CopyButton } from './CopyButton'
+import { DetailSection } from './DetailSection'
 
 interface EntryDetailsProps {
   entry: LogEntry
-}
-
-function DetailSection({
-  title,
-  action,
-  children,
-}: {
-  title: string
-  action?: ReactNode
-  children: ReactNode
-}) {
-  return (
-    <section>
-      <div className="mb-1 flex items-center justify-between">
-        <h3 className="text-xs uppercase text-slate-500">{title}</h3>
-        {action}
-      </div>
-      {children}
-    </section>
-  )
 }
 
 export function EntryDetails({ entry }: EntryDetailsProps) {

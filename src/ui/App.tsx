@@ -10,6 +10,7 @@ import { EntryDetails } from './EntryDetails'
 import { summarizeAudit } from '../domain/AuditSummary'
 import { filterEntries } from '../application/filterEntries'
 import { SummaryBar } from './SummaryBar'
+import { ParseErrorsList } from './ParseErrorsList'
 
 type DetailsPanel =
   | { kind: 'none' } // nada seleccionado
@@ -101,7 +102,7 @@ function App() {
           <p className="mt-4 text-sm text-slate-500">Selecciona una fila para ver sus detalles.</p>
         )}
         {panel.kind === 'entry' && <EntryDetails entry={panel.entry} />}
-        {panel.kind === 'errors' && <p className="mt-4 text-sm">Aquí irá la lista de errores</p>}
+        {panel.kind === 'errors' && <ParseErrorsList errors={result?.errors ?? []} />}
       </aside>
     </div>
   )
