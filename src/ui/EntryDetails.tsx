@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { CopyButton } from './CopyButton'
 
 interface EntryDetailsProps {
-  entry: LogEntry | null
+  entry: LogEntry
 }
 
 function DetailSection({
@@ -27,11 +27,6 @@ function DetailSection({
 }
 
 export function EntryDetails({ entry }: EntryDetailsProps) {
-  // Guard: si no hay fila seleccionada, un aviso y salimos
-  if (!entry) {
-    return <p className="mt-4 text-sm text-slate-500">Selecciona una fila para ver sus detalles.</p>
-  }
-
   const position =
     entry.kind !== 'action' ? (entry.origin.kind === 'game' ? entry.origin.position : null) : null
 

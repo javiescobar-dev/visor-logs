@@ -6,9 +6,16 @@ interface SummaryBarProps {
   errorCount: number
   activeFilter: Classification | null
   onToggleFilter: (classification: Classification) => void
+  onShowErrors: () => void
 }
 
-export function SummaryBar({ summary, errorCount, activeFilter, onToggleFilter }: SummaryBarProps) {
+export function SummaryBar({
+  summary,
+  errorCount,
+  activeFilter,
+  onToggleFilter,
+  onShowErrors,
+}: SummaryBarProps) {
   return (
     <div className="flex items-center gap-3 text-sm">
       <span className="text-slate-400">{summary.total.toLocaleString('es-ES')} entradas</span>
@@ -24,7 +31,12 @@ export function SummaryBar({ summary, errorCount, activeFilter, onToggleFilter }
       >
         {summary.byClassification.highlight.toLocaleString('es-ES')} inusuales
       </button>
-      <span className="text-slate-500">{errorCount} errores</span>
+      <button
+        onClick={() => onShowErrors()}
+        className={`rounded px-2 py-0.5 text-amber-300 ${'hover:bg-slate-800'}`}
+      >
+        {errorCount} errores
+      </button>
     </div>
   )
 }

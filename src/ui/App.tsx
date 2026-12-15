@@ -11,16 +11,22 @@ import { summarizeAudit } from '../domain/AuditSummary'
 import { filterEntries } from '../application/filterEntries'
 import { SummaryBar } from './SummaryBar'
 
+type DetailsPanel =
+  | { kind: 'none' } // nada seleccionado
+  | { kind: 'entry'; entry: LogEntry } // detalles de una fila
+  | { kind: 'errors' } // lista de errores de parseo
+
 function App() {
   // estado
   const [result, setResult] = useState<ParseResult | null>(null)
   const [profiles, setProfiles] = useState<GmProfile[]>([])
   const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null)
-  const [selectedEntry, setSelectedEntry] = useState<LogEntry | null>(null)
+  const [panel, setPanel] = useState<DetailsPanel>({ kind: 'none' })
   const [classificationFilter, setClassificationFilter] = useState<Classification | null>(null)
 
   // valores calculados a partir del estado seleccionado
   const activeProfile = profiles.find((p) => p.id === selectedProfileId) ?? profiles[0]
+  const selectedEntry = panel.kind === 'entry' ? panel.entry : null
 
   // cargar los perfiles una sola vez al aparecer
   useEffect(() => {
@@ -43,7 +49,7 @@ function App() {
     if (!file) return
     const text = await file.text()
     setResult(parseLogFile.execute(text))
-    setSelectedEntry(null)
+    setPanel({ kind: 'none' })
   }
 
   function toggleClassificationFilter(classification: Classification) {
@@ -75,6 +81,7 @@ function App() {
               errorCount={result.errors.length}
               activeFilter={classificationFilter}
               onToggleFilter={toggleClassificationFilter}
+              onShowErrors={() => setPanel({ kind: 'errors' })}
             />
           )}
         </header>
@@ -82,15 +89,19 @@ function App() {
           <EntryTable
             entries={visibleEntries}
             selectedEntry={selectedEntry}
-            onSelect={setSelectedEntry}
+            onSelect={(entry) => setPanel({ kind: 'entry', entry })}
           />
         </div>
       </main>
 
-      {/* Derecha: detalles (de momento, solo el título) */}
+      {/* Derecha: detalles */}
       <aside className="w-96 shrink-0 border-l border-slate-800 bg-slate-900 p-4">
         <h2 className="text-sm font-semibold text-slate-400">Detalles del Evento</h2>
-        <EntryDetails entry={selectedEntry} />
+        {panel.kind === 'none' && (
+          <p className="mt-4 text-sm text-slate-500">Selecciona una fila para ver sus detalles.</p>
+        )}
+        {panel.kind === 'entry' && <EntryDetails entry={panel.entry} />}
+        {panel.kind === 'errors' && <p className="mt-4 text-sm">Aquí irá la lista de errores</p>}
       </aside>
     </div>
   )
