@@ -1,6 +1,9 @@
 import type { ActionEntry, CommandEntry } from '../domain/LogEntry'
 
-export function commandEntry(commandText: string): CommandEntry {
+export function commandEntry(
+  commandText: string,
+  overrides: Partial<CommandEntry> = {},
+): CommandEntry {
   return {
     kind: 'command',
     lineNumber: 1,
@@ -9,6 +12,7 @@ export function commandEntry(commandText: string): CommandEntry {
     gm: { name: '', guidFull: null, guidLow: null, account: 0 },
     commandText,
     origin: { kind: 'web', requestId: 0, ticketPlayer: null },
+    ...overrides,
   }
 }
 
