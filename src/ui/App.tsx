@@ -24,6 +24,7 @@ function App() {
   const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null)
   const [panel, setPanel] = useState<DetailsPanel>({ kind: 'none' })
   const [classificationFilter, setClassificationFilter] = useState<Classification | null>(null)
+  const [searchText, setSearchText] = useState('')
 
   // valores calculados a partir del estado seleccionado
   const activeProfile = profiles.find((p) => p.id === selectedProfileId) ?? profiles[0]
@@ -41,8 +42,8 @@ function App() {
   )
   const summary = useMemo(() => summarizeAudit(classified), [classified])
   const visibleEntries = useMemo(
-    () => filterEntries(classified, { classification: classificationFilter, text: '' }),
-    [classified, classificationFilter],
+    () => filterEntries(classified, { classification: classificationFilter, text: searchText }),
+    [classified, classificationFilter, searchText],
   )
 
   async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
@@ -76,6 +77,13 @@ function App() {
               </option>
             ))}
           </select>
+          <input
+            type="search"
+            value={searchText}
+            onChange={(event) => setSearchText(event.target.value)}
+            placeholder="Buscar comando, acción o GM…"
+            className="w-64 rounded border border-slate-700 bg-slate-800 px-2 py-1 text-sm placeholder:text-slate-500"
+          />
           {result && (
             <SummaryBar
               summary={summary}
