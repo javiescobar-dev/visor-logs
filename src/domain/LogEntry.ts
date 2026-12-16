@@ -36,6 +36,7 @@ export type CommandOrigin =
   | { kind: 'web'; requestId: number; ticketPlayer: string | null }
 
 export interface LogEntryBase {
+  source: string
   lineNumber: number
   rawLine: string
   timestamp: Date

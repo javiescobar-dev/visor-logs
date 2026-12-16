@@ -3,6 +3,8 @@ import { ParseLogFileUseCase } from './ParseLogFileUseCase'
 import type { ActionEntry, LogEntry, CommandOrigin, Position, Target } from '../domain/LogEntry'
 
 describe('ParseLogFileUseCase', () => {
+  const SOURCE = 'gm_test.log'
+
   const ERKLING_LINE =
     '2025-03-03_19:49:26 INFO  [commands.gm] Command: ticket list [Player: Erkling (GUID Full: 0x000000000010856d Type: Player Low: 1082733) (Account: 589456) X: -8955.531250 Y: -201.840179 Z: 79.100029 Map: 0 (Eastern Kingdoms) Area: 9 (Valle de Villanorte) Zone: Bosque de Elwynn Selected:  (GUID Full: 0x0000000000000000 Type: None Low: 0)]'
   const SRLAU_LINE =
@@ -40,24 +42,24 @@ describe('ParseLogFileUseCase', () => {
   }
 
   it('should return empty results for empty input', () => {
-    const result = useCase.execute('')
+    const result = useCase.execute('', SOURCE)
     expect(result.entries).toEqual([])
     expect(result.errors).toEqual([])
   })
 
   it('should extract the command text from a valid line', () => {
-    const result = useCase.execute(ERKLING_LINE)
+    const result = useCase.execute(ERKLING_LINE, SOURCE)
     expect(commandOf(result.entries[0]).commandText).toBe('ticket list')
   })
 
   it('should extract the date in UTC from a valid line', () => {
-    const result = useCase.execute(ERKLING_LINE)
+    const result = useCase.execute(ERKLING_LINE, SOURCE)
     expect(result.entries[0]?.timestamp.toISOString()).toBe('2025-03-03T19:49:26.000Z')
   })
 
   it('should verify multiple lines can be parsed correctly', () => {
     const text = [ERKLING_LINE, SRLAU_LINE].join('\n')
-    const result = useCase.execute(text)
+    const result = useCase.execute(text, SOURCE)
     expect(result.entries).toHaveLength(2)
     expect(result.entries[0]?.lineNumber).toBe(1)
     expect(result.entries[1]?.lineNumber).toBe(2)
@@ -69,7 +71,7 @@ describe('ParseLogFileUseCase', () => {
 
   it('should count lines correctly even if empty lines are present', () => {
     const text = [ERKLING_LINE, '', SRLAU_LINE, ''].join('\n')
-    const result = useCase.execute(text)
+    const result = useCase.execute(text, SOURCE)
     expect(result.entries).toHaveLength(2)
     expect(result.entries[0]?.lineNumber).toBe(1)
     expect(result.entries[1]?.lineNumber).toBe(3)
@@ -77,14 +79,14 @@ describe('ParseLogFileUseCase', () => {
 
   it('keeps rawLine intact with Windows line endings (CRLF)', () => {
     const text = [ERKLING_LINE, '', SRLAU_LINE, ''].join('\r\n')
-    const result = useCase.execute(text)
+    const result = useCase.execute(text, SOURCE)
     expect(result.entries[0]?.rawLine).toBe(ERKLING_LINE)
     expect(result.entries[1]?.rawLine).toBe(SRLAU_LINE)
   })
 
   it('reports a line without a command as a parse error', () => {
     const invalidLine = '2025-03-03_19:49:26 INFO  Invalid log line'
-    const result = useCase.execute(invalidLine)
+    const result = useCase.execute(invalidLine, SOURCE)
     expect(result.entries).toHaveLength(0)
     expect(result.errors).toHaveLength(1)
     expect(result.errors[0]?.reason).toBe('Missing command')
@@ -94,7 +96,7 @@ describe('ParseLogFileUseCase', () => {
 
   it('reports a line without a valid date as a parse error', () => {
     const wrongDateLine = ERKLING_LINE.replace('2025-03-03_19:49:26', 'fecha-rota')
-    const result = useCase.execute(wrongDateLine)
+    const result = useCase.execute(wrongDateLine, SOURCE)
     expect(result.entries).toHaveLength(0)
     expect(result.errors).toHaveLength(1)
     expect(result.errors[0]?.reason).toBe('Invalid date')
@@ -103,7 +105,7 @@ describe('ParseLogFileUseCase', () => {
   })
 
   it('should parse a line with GM information correctly', () => {
-    const result = useCase.execute(ERKLING_LINE)
+    const result = useCase.execute(ERKLING_LINE, SOURCE)
     expect(result.entries).toHaveLength(1)
     const entry = result.entries[0]
     expect(entry?.gm).toEqual({
@@ -119,7 +121,7 @@ describe('ParseLogFileUseCase', () => {
       '[Player: Erkling (GUID Full: 0x000000000010856d Type: Player Low: 1082733) (Account: 589456)',
       'gm-sin-info-valida',
     )
-    const result = useCase.execute(wrongGMLine)
+    const result = useCase.execute(wrongGMLine, SOURCE)
     expect(result.entries).toHaveLength(0)
     expect(result.errors).toHaveLength(1)
     expect(result.errors[0]?.reason).toBe('Invalid GM information')
@@ -128,7 +130,7 @@ describe('ParseLogFileUseCase', () => {
   })
 
   it('should parse a line with position information correctly', () => {
-    const result = useCase.execute(ERKLING_LINE)
+    const result = useCase.execute(ERKLING_LINE, SOURCE)
     expect(result.entries).toHaveLength(1)
     const entry = result.entries[0]
 
@@ -148,7 +150,7 @@ describe('ParseLogFileUseCase', () => {
       'Zone: Bosque de Elwynn Selected:',
       'posicion-sin-info-valida',
     )
-    const result = useCase.execute(wrongPositionLine)
+    const result = useCase.execute(wrongPositionLine, SOURCE)
     expect(result.entries).toHaveLength(0)
     expect(result.errors).toHaveLength(1)
     expect(result.errors[0]?.reason).toBe('Invalid position information')
@@ -157,14 +159,14 @@ describe('ParseLogFileUseCase', () => {
   })
 
   it('should return null for unknown zone information', () => {
-    const result = useCase.execute(SRLAU_LINE)
+    const result = useCase.execute(SRLAU_LINE, SOURCE)
     expect(result.entries).toHaveLength(1)
     const entry = result.entries[0]
     expect(gameOriginOf(entry).position.zone).toBeNull()
   })
 
   it('should parse a line with selected creature target information correctly', () => {
-    const result = useCase.execute(SRLAU_LINE)
+    const result = useCase.execute(SRLAU_LINE, SOURCE)
     expect(result.entries).toHaveLength(1)
     const entry = result.entries[0]
     const expected: Target = {
@@ -182,7 +184,7 @@ describe('ParseLogFileUseCase', () => {
       '(GUID Full: 0x0000000000000000 Type: None Low: 0)',
       'objetivo-sin-info-valida',
     )
-    const result = useCase.execute(missingTargetLine)
+    const result = useCase.execute(missingTargetLine, SOURCE)
     expect(result.entries).toHaveLength(0)
     expect(result.errors).toHaveLength(1)
     expect(result.errors[0]?.reason).toBe('Invalid target information')
@@ -195,7 +197,7 @@ describe('ParseLogFileUseCase', () => {
       'Type: Creature Entry: 100014',
       'Type: UNKNOWN Entry: 100014',
     )
-    const result = useCase.execute(unknownTargetLine)
+    const result = useCase.execute(unknownTargetLine, SOURCE)
     expect(result.entries).toHaveLength(0)
     expect(result.errors).toHaveLength(1)
     expect(result.errors[0]?.reason).toBe('Unknown target type')
@@ -204,13 +206,13 @@ describe('ParseLogFileUseCase', () => {
   })
 
   it('maps a None target to kind none', () => {
-    const result = useCase.execute(ERKLING_LINE)
+    const result = useCase.execute(ERKLING_LINE, SOURCE)
     expect(result.entries).toHaveLength(1)
     expect(gameOriginOf(result.entries[0]).target).toEqual({ kind: 'none' })
   })
 
   it('should parse a line with selected player target information correctly', () => {
-    const result = useCase.execute(PLAYER_TARGET_LINE)
+    const result = useCase.execute(PLAYER_TARGET_LINE, SOURCE)
     expect(result.entries).toHaveLength(1)
     const entry = result.entries[0]
     const expected: Target = {
@@ -223,7 +225,7 @@ describe('ParseLogFileUseCase', () => {
   })
 
   it('should parse a line with selected pet target information correctly', () => {
-    const result = useCase.execute(PET_TARGET_LINE)
+    const result = useCase.execute(PET_TARGET_LINE, SOURCE)
     expect(result.entries).toHaveLength(1)
     const entry = result.entries[0]
     const expected: Target = {
@@ -237,7 +239,7 @@ describe('ParseLogFileUseCase', () => {
   })
 
   it('should parse a line with selected vehicle target information correctly', () => {
-    const result = useCase.execute(VEHICLE_TARGET_LINE)
+    const result = useCase.execute(VEHICLE_TARGET_LINE, SOURCE)
     expect(result.entries).toHaveLength(1)
     const entry = result.entries[0]
     const expected: Target = {
@@ -251,7 +253,7 @@ describe('ParseLogFileUseCase', () => {
   })
 
   it('should parse a line with web command information correctly', () => {
-    const result = useCase.execute(WEB_COMMAND_LINE)
+    const result = useCase.execute(WEB_COMMAND_LINE, SOURCE)
     expect(result.entries).toHaveLength(1)
     const entry = result.entries[0]
     const expected: CommandOrigin = {
@@ -263,14 +265,14 @@ describe('ParseLogFileUseCase', () => {
   })
 
   it('strips the web suffix from the command text', () => {
-    const result = useCase.execute(WEB_COMMAND_LINE)
+    const result = useCase.execute(WEB_COMMAND_LINE, SOURCE)
     const entry = result.entries[0]
     expect(commandOf(entry).commandText).toBe('ticket response append 235 hola')
   })
 
   it('keeps a web-like tag written by the GM inside the command text', () => {
     const line = WEB_COMMAND_LINE.replace('hola', 'ver [web:3] hola')
-    const result = useCase.execute(line)
+    const result = useCase.execute(line, SOURCE)
     expect(commandOf(result.entries[0]).commandText).toBe(
       'ticket response append 235 ver [web:3] hola',
     )
@@ -278,7 +280,7 @@ describe('ParseLogFileUseCase', () => {
 
   it('parses a web command without ticket player as null', () => {
     const line = WEB_COMMAND_LINE.replace(' Ticket player: Thrandor', '')
-    const result = useCase.execute(line)
+    const result = useCase.execute(line, SOURCE)
     const entry = result.entries[0]
     const expected: CommandOrigin = {
       kind: 'web',
@@ -289,9 +291,10 @@ describe('ParseLogFileUseCase', () => {
   })
 
   it('parses an action correctly', () => {
-    const result = useCase.execute(MAIL_MONEY_ACTION_LINE)
+    const result = useCase.execute(MAIL_MONEY_ACTION_LINE, SOURCE)
     const entry = result.entries[0]
     const expected: ActionEntry = {
+      source: SOURCE,
       kind: 'action',
       lineNumber: 1,
       rawLine: MAIL_MONEY_ACTION_LINE,
@@ -304,9 +307,10 @@ describe('ParseLogFileUseCase', () => {
   })
 
   it('parses an action without guidLow of GM', () => {
-    const result = useCase.execute(OWNERSHIP_ACTION_LINE)
+    const result = useCase.execute(OWNERSHIP_ACTION_LINE, SOURCE)
     const entry = result.entries[0]
     const expected: ActionEntry = {
+      source: SOURCE,
       kind: 'action',
       lineNumber: 1,
       rawLine: OWNERSHIP_ACTION_LINE,
@@ -319,9 +323,10 @@ describe('ParseLogFileUseCase', () => {
   })
 
   it('parses an action with lowercase guidLow of GM', () => {
-    const result = useCase.execute(DEPOSIT_ACTION_LINE)
+    const result = useCase.execute(DEPOSIT_ACTION_LINE, SOURCE)
     const entry = result.entries[0]
     const expected: ActionEntry = {
+      source: SOURCE,
       kind: 'action',
       lineNumber: 1,
       rawLine: DEPOSIT_ACTION_LINE,
@@ -331,5 +336,14 @@ describe('ParseLogFileUseCase', () => {
         'deposit item: Fire Seed (Entry: 34664 Count: 20) to guild bank named: Hermandad del Alba',
     }
     expect(entry).toEqual(expected)
+  })
+
+  it('entries and errors have source', () => {
+    const result = useCase.execute(DEPOSIT_ACTION_LINE, SOURCE)
+    const entry = result.entries[0]
+    expect(entry?.source).toEqual(SOURCE)
+    const invalidLine = '2025-03-03_19:49:26 INFO  Invalid log line'
+    const errorResult = useCase.execute(invalidLine, SOURCE)
+    expect(errorResult.errors[0]?.source).toEqual(SOURCE)
   })
 })

@@ -5,6 +5,7 @@ export function commandEntry(
   overrides: Partial<CommandEntry> = {},
 ): CommandEntry {
   return {
+    source: '',
     kind: 'command',
     lineNumber: 1,
     rawLine: '',
@@ -18,6 +19,7 @@ export function commandEntry(
 
 export function actionEntry(actionText: string): ActionEntry {
   return {
+    source: '',
     kind: 'action',
     lineNumber: 1,
     rawLine: '',

@@ -50,7 +50,7 @@ function App() {
     const file = event.target.files?.[0]
     if (!file) return
     const text = await file.text()
-    setResult(parseLogFile.execute(text))
+    setResult(parseLogFile.execute(text, file.name))
     setPanel({ kind: 'none' })
   }
 

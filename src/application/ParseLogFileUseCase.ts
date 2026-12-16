@@ -1,6 +1,7 @@
 import type { ActionEntry, LogEntry, Target, CommandOrigin } from '../domain/LogEntry'
 
 export interface ParseError {
+  source: string
   lineNumber: number
   rawLine: string
   reason: string
@@ -25,7 +26,7 @@ const ACTION_PATTERN =
   /\[commands\.gm\] GM (?<name>.+?) (?:\((?:GUID|Guid): (?<guidLow>\d+)\) )?\(Account: (?<account>\d+)\) (?<actionText>.+)$/
 
 export class ParseLogFileUseCase {
-  execute(logContent: string): ParseResult {
+  execute(logContent: string, source: string): ParseResult {
     const entries: LogEntry[] = []
     const errors: ParseError[] = []
     const lines = logContent.split(/\r?\n/)
@@ -33,7 +34,7 @@ export class ParseLogFileUseCase {
     lines.forEach((line, index) => {
       if (line.trim() === '') return
 
-      const result = this.parseLine(line, index + 1)
+      const result = this.parseLine(source, line, index + 1)
       if (result.ok) {
         entries.push(result.entry)
       } else {
@@ -44,17 +45,18 @@ export class ParseLogFileUseCase {
     return { entries, errors }
   }
 
-  private parseLine(line: string, lineNumber: number): LineResult {
+  private parseLine(source: string, line: string, lineNumber: number): LineResult {
     const timestampString = line.slice(0, line.indexOf(' ')).replace('_', 'T') + 'Z'
     const timestamp = new Date(timestampString)
     if (Number.isNaN(timestamp.getTime())) {
-      return this.fail(line, lineNumber, 'Invalid date')
+      return this.fail(source, line, lineNumber, 'Invalid date')
     }
 
     const actionMatch = line.match(ACTION_PATTERN)
     if (actionMatch?.groups) {
       const action = actionMatch.groups
       const entry: ActionEntry = {
+        source,
         kind: 'action',
         lineNumber,
         rawLine: line,
@@ -72,7 +74,7 @@ export class ParseLogFileUseCase {
 
     const indexOfCommand = line.indexOf('Command: ')
     if (indexOfCommand === -1) {
-      return this.fail(line, lineNumber, 'Missing command')
+      return this.fail(source, line, lineNumber, 'Missing command')
     }
 
     const rawCommandText =
@@ -81,16 +83,17 @@ export class ParseLogFileUseCase {
 
     const gmMatch = line.match(GM_PATTERN)
     if (!gmMatch?.groups) {
-      return this.fail(line, lineNumber, 'Invalid GM information')
+      return this.fail(source, line, lineNumber, 'Invalid GM information')
     }
     const gm = gmMatch.groups
 
     const origin = this.parseOrigin(line)
     if (!origin.ok) {
-      return this.fail(line, lineNumber, origin.reason)
+      return this.fail(source, line, lineNumber, origin.reason)
     }
 
     const entry: LogEntry = {
+      source,
       kind: 'command',
       lineNumber,
       rawLine: line,
@@ -107,8 +110,8 @@ export class ParseLogFileUseCase {
     return { ok: true, entry }
   }
 
-  private fail(line: string, lineNumber: number, reason: string): LineResult {
-    return { ok: false, error: { lineNumber, rawLine: line, reason } }
+  private fail(source: string, line: string, lineNumber: number, reason: string): LineResult {
+    return { ok: false, error: { source, lineNumber, rawLine: line, reason } }
   }
 
   private buildTarget(selected: Record<string, string | undefined>): Target | null {
