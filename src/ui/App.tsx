@@ -46,23 +46,32 @@ function App() {
     [classified, classificationFilter, searchText],
   )
 
-  async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(event.target.files ?? [])
-    if (files.length === 0) return
-
+  async function loadFiles(files: File[]) {
+    const logFiles = files.filter((file) => file.name.toLowerCase().endsWith('.log'))
+    if (logFiles.length === 0) return
     const contents = await Promise.all(
-      files.map(async (file) => ({ name: file.name, content: await file.text() })),
+      logFiles.map(async (file) => ({ name: file.name, content: await file.text() })),
     )
-
     setResult(parseLogFiles.execute(contents))
     setPanel({ kind: 'none' })
+  }
+
+  function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
+    void loadFiles(Array.from(event.target.files ?? []))
   }
 
   function toggleClassificationFilter(classification: Classification) {
     setClassificationFilter((current) => (current === classification ? null : classification))
   }
   return (
-    <div className="flex h-screen bg-slate-950 text-slate-200">
+    <div
+      className="flex h-screen bg-slate-950 text-slate-200"
+      onDragOver={(event) => event.preventDefault()}
+      onDrop={(event) => {
+        event.preventDefault()
+        void loadFiles(Array.from(event.dataTransfer.files))
+      }}
+    >
       {/* Izquierda: navegación */}
       <Sidebar />
 
