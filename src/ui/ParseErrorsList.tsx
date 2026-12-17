@@ -14,7 +14,7 @@ export function ParseErrorsList({ errors }: ParseErrorsListProps) {
       {errors.map((e) => (
         <DetailSection
           key={`${e.source}:${e.lineNumber}`}
-          title={`Línea ${e.lineNumber}`}
+          title={`${e.source} · línea ${e.lineNumber}`}
           action={<CopyButton text={e.rawLine} />}
         >
           <p className="mb-1 text-rose-300">{e.reason}</p>

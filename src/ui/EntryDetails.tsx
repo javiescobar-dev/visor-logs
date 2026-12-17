@@ -17,11 +17,15 @@ export function EntryDetails({ entry }: EntryDetailsProps) {
           {entry.gm.name} <span className="text-slate-500">(cuenta {entry.gm.account})</span>
         </p>
       </DetailSection>
+      <div className="grid grid-cols-2 gap-4">
+        <DetailSection title="Fecha">
+          <p>{entry.timestamp.toISOString()}</p>
+        </DetailSection>
 
-      <DetailSection title="Fecha">
-        <p>{entry.timestamp.toISOString()}</p>
-      </DetailSection>
-
+        <DetailSection title="Fichero">
+          <p className="font-mono text-sm">{`${entry.source}:${entry.lineNumber}`}</p>
+        </DetailSection>
+      </div>
       {entry.kind === 'action' ? (
         <DetailSection title="Acción">
           <p>{entry.actionText}</p>
