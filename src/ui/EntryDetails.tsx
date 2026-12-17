@@ -64,7 +64,7 @@ export function EntryDetails({ entry }: EntryDetailsProps) {
 
       <DetailSection
         title="Línea original"
-        action={<CopyButton key={entry.lineNumber} text={entry.rawLine} />}
+        action={<CopyButton key={`${entry.source}:${entry.lineNumber}`} text={entry.rawLine} />}
       >
         <pre className="whitespace-pre-wrap break-all rounded bg-slate-950 p-3 font-mono text-xs text-slate-400">
           {entry.rawLine}

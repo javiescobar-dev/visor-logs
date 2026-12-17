@@ -13,7 +13,7 @@ export function ParseErrorsList({ errors }: ParseErrorsListProps) {
     <div className="mt-4 flex flex-col gap-4">
       {errors.map((e) => (
         <DetailSection
-          key={e.lineNumber}
+          key={`${e.source}:${e.lineNumber}`}
           title={`Línea ${e.lineNumber}`}
           action={<CopyButton text={e.rawLine} />}
         >

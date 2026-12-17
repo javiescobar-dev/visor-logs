@@ -37,7 +37,7 @@ export function EntryTable({ entries, selectedEntry, onSelect }: EntryTableProps
           const { entry, classification } = row
           return (
             <div
-              key={entry.lineNumber}
+              key={`${entry.source}:${entry.lineNumber}`}
               onClick={() => onSelect(entry)}
               className={`absolute left-0 flex w-full cursor-pointer gap-4 ${ROW_STYLES[classification]} ${
                 entry === selectedEntry

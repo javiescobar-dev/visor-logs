@@ -1,7 +1,7 @@
 import { useMemo, useState, useEffect } from 'react'
 import type { ChangeEvent } from 'react'
 import type { ParseResult } from '../application/ParseLogFileUseCase'
-import { applyProfileRules, loadProfiles, parseLogFile } from './composition'
+import { applyProfileRules, loadProfiles, parseLogFiles } from './composition'
 import { EntryTable } from './EntryTable'
 import type { Classification, GmProfile } from '../domain/GmProfile'
 import { Sidebar } from './Sidebar'
@@ -47,10 +47,14 @@ function App() {
   )
 
   async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]
-    if (!file) return
-    const text = await file.text()
-    setResult(parseLogFile.execute(text, file.name))
+    const files = Array.from(event.target.files ?? [])
+    if (files.length === 0) return
+
+    const contents = await Promise.all(
+      files.map(async (file) => ({ name: file.name, content: await file.text() })),
+    )
+
+    setResult(parseLogFiles.execute(contents))
     setPanel({ kind: 'none' })
   }
 
@@ -65,7 +69,7 @@ function App() {
       {/* Centro: barra superior + tabla */}
       <main className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center gap-4 border-b border-slate-800 p-4">
-          <input type="file" accept=".log" onChange={handleFileChange} />
+          <input type="file" accept=".log" multiple onChange={handleFileChange} />
           <select
             className="rounded border border-slate-700 bg-slate-800 px-2 py-1 text-sm"
             value={activeProfile?.id ?? ''}
