@@ -22,4 +22,31 @@ describe('ParseLogFilesUseCase', () => {
     expect(result.entries.map((e) => e.source)).toEqual(['gm_a.log', 'gm_b.log'])
     expect(result.errors.map((e) => e.source)).toEqual(['gm_b.log'])
   })
+
+  it('sorts entries chronologically across files', () => {
+    const result = useCase.execute([
+      { name: 'gm_a.log', content: actionLine('10:00:00', 'trade: A') },
+      { name: 'gm_b.log', content: actionLine('09:00:00', 'trade: B') },
+    ])
+
+    expect(result.entries.map((e) => e.source)).toEqual(['gm_b.log', 'gm_a.log'])
+  })
+
+  it('breaks timestamp ties by file name', () => {
+    const result = useCase.execute([
+      { name: 'gm_b.log', content: actionLine('10:00:00', 'trade: B') },
+      { name: 'gm_a.log', content: actionLine('10:00:00', 'trade: A') },
+    ])
+
+    expect(result.entries.map((e) => e.source)).toEqual(['gm_a.log', 'gm_b.log'])
+  })
+
+  it('sorts errors by file name', () => {
+    const result = useCase.execute([
+      { name: 'gm_b.log', content: actionLine('10:00:00', 'trade: B') + '\nlinea basura B' },
+      { name: 'gm_a.log', content: actionLine('10:00:00', 'trade: A') + '\nlinea basura A' },
+    ])
+
+    expect(result.errors.map((e) => e.source)).toEqual(['gm_a.log', 'gm_b.log'])
+  })
 })

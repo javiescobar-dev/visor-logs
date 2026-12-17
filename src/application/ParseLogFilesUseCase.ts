@@ -21,6 +21,11 @@ export class ParseLogFilesUseCase {
       entries.push(...result.entries)
       errors.push(...result.errors)
     })
+    // ordenar por fecha, en caso de empate, tiene preferencia el fichero por nombre en orden alfabetico
+    entries.sort(
+      (a, b) => a.timestamp.getTime() - b.timestamp.getTime() || a.source.localeCompare(b.source),
+    )
+    errors.sort((a, b) => a.source.localeCompare(b.source))
     return { entries, errors }
   }
 }
