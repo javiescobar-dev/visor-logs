@@ -25,6 +25,7 @@ function App() {
   const [panel, setPanel] = useState<DetailsPanel>({ kind: 'none' })
   const [classificationFilter, setClassificationFilter] = useState<Classification | null>(null)
   const [searchText, setSearchText] = useState('')
+  const [isDragging, setIsDragging] = useState(false)
 
   // valores calculados a partir del estado seleccionado
   const activeProfile = profiles.find((p) => p.id === selectedProfileId) ?? profiles[0]
@@ -65,10 +66,12 @@ function App() {
   }
   return (
     <div
-      className="flex h-screen bg-slate-950 text-slate-200"
+      className="relative flex h-screen bg-slate-950 text-slate-200"
+      onDragEnter={() => setIsDragging(true)}
       onDragOver={(event) => event.preventDefault()}
       onDrop={(event) => {
         event.preventDefault()
+        setIsDragging(false)
         void loadFiles(Array.from(event.dataTransfer.files))
       }}
     >
@@ -125,6 +128,14 @@ function App() {
         {panel.kind === 'entry' && <EntryDetails entry={panel.entry} />}
         {panel.kind === 'errors' && <ParseErrorsList errors={result?.errors ?? []} />}
       </aside>
+      {isDragging && (
+        <div
+          className="absolute inset-0 z-10 flex items-center justify-center border-4 border-dashed border-sky-300/60 bg-slate-900/80 text-lg text-sky-200"
+          onDragLeave={() => setIsDragging(false)}
+        >
+          Suelta aquí los ficheros .log
+        </div>
+      )}
     </div>
   )
 }
