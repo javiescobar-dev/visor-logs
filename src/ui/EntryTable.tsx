@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import type { ClassifiedEntry, Classification } from '../domain/GmProfile'
 import type { LogEntry } from '../domain/LogEntry'
+import { formatTimestamp } from './formatTimestamp'
 
 const ROW_HEIGHT = 32
 
@@ -46,7 +47,7 @@ export function EntryTable({ entries, selectedEntry, onSelect }: EntryTableProps
               }`}
               style={{ height: ROW_HEIGHT, transform: `translateY(${item.start}px)` }}
             >
-              <div className="w-56 shrink-0">{entry.timestamp.toISOString()}</div>
+              <div className="w-56 shrink-0">{formatTimestamp(entry.timestamp)}</div>
               <div className="w-32 shrink-0">{entry.gm.name}</div>
               <div className="truncate">
                 {entry.kind === 'command' ? entry.commandText : entry.actionText}

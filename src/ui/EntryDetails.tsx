@@ -1,6 +1,7 @@
 import type { LogEntry, Target } from '../domain/LogEntry'
 import { CopyButton } from './CopyButton'
 import { DetailSection } from './DetailSection'
+import { formatTimestamp } from './formatTimestamp'
 
 interface EntryDetailsProps {
   entry: LogEntry
@@ -19,7 +20,7 @@ export function EntryDetails({ entry }: EntryDetailsProps) {
       </DetailSection>
       <div className="grid grid-cols-2 gap-4">
         <DetailSection title="Fecha">
-          <p>{entry.timestamp.toISOString()}</p>
+          <p>{formatTimestamp(entry.timestamp)}</p>
         </DetailSection>
 
         <DetailSection title="Fichero">
