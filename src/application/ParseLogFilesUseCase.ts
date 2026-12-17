@@ -1,5 +1,4 @@
-import type { LogEntry } from '../domain/LogEntry'
-import type { ParseResult, ParseLogFileUseCase, ParseError } from './ParseLogFileUseCase'
+import type { ParseResult, ParseLogFileUseCase } from './ParseLogFileUseCase'
 
 export interface LogFileContent {
   name: string
@@ -14,13 +13,9 @@ export class ParseLogFilesUseCase {
   }
 
   execute(files: LogFileContent[]): ParseResult {
-    const entries: LogEntry[] = []
-    const errors: ParseError[] = []
-    files.forEach((file) => {
-      const result = this.parser.execute(file.content, file.name)
-      entries.push(...result.entries)
-      errors.push(...result.errors)
-    })
+    const results = files.map((file) => this.parser.execute(file.content, file.name))
+    const entries = results.flatMap((r) => r.entries)
+    const errors = results.flatMap((r) => r.errors)
     // ordenar por fecha, en caso de empate, tiene preferencia el fichero por nombre en orden alfabetico
     entries.sort(
       (a, b) => a.timestamp.getTime() - b.timestamp.getTime() || a.source.localeCompare(b.source),

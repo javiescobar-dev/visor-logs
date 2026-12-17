@@ -49,4 +49,12 @@ describe('ParseLogFilesUseCase', () => {
 
     expect(result.errors.map((e) => e.source)).toEqual(['gm_a.log', 'gm_b.log'])
   })
+
+  it('handles files with a large number of lines', () => {
+    const content = Array.from({ length: 300_000 }, () => actionLine('10:00:00', 'trade: A')).join(
+      '\n',
+    )
+    const result = useCase.execute([{ name: 'gm_big.log', content }])
+    expect(result.entries).toHaveLength(300_000)
+  })
 })
