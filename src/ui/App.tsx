@@ -11,6 +11,7 @@ import { summarizeAudit } from '../domain/AuditSummary'
 import { filterEntries } from '../application/filterEntries'
 import { SummaryBar } from './SummaryBar'
 import { ParseErrorsList } from './ParseErrorsList'
+import { parseFromInput, parseToInput } from './parseDateInput'
 
 type DetailsPanel =
   | { kind: 'none' } // nada seleccionado
@@ -26,6 +27,8 @@ function App() {
   const [classificationFilter, setClassificationFilter] = useState<Classification | null>(null)
   const [searchText, setSearchText] = useState('')
   const [isDragging, setIsDragging] = useState(false)
+  const [fromText, setFromText] = useState('')
+  const [toText, setToText] = useState('')
 
   // valores calculados a partir del estado seleccionado
   const activeProfile = profiles.find((p) => p.id === selectedProfileId) ?? profiles[0]
@@ -47,10 +50,10 @@ function App() {
       filterEntries(classified, {
         classification: classificationFilter,
         text: searchText,
-        from: null,
-        to: null,
+        from: parseFromInput(fromText),
+        to: parseToInput(toText),
       }),
-    [classified, classificationFilter, searchText],
+    [classified, classificationFilter, searchText, fromText, toText],
   )
 
   async function loadFiles(files: File[]) {
@@ -86,7 +89,7 @@ function App() {
 
       {/* Centro: barra superior + tabla */}
       <main className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center gap-4 border-b border-slate-800 p-4">
+        <header className="flex flex-wrap items-center gap-4 border-b border-slate-800 p-4">
           <input type="file" accept=".log" multiple onChange={handleFileChange} />
           <select
             className="rounded border border-slate-700 bg-slate-800 px-2 py-1 text-sm"
@@ -105,6 +108,20 @@ function App() {
             onChange={(event) => setSearchText(event.target.value)}
             placeholder="Buscar comando, acción o GM…"
             className="w-64 rounded border border-slate-700 bg-slate-800 px-2 py-1 text-sm placeholder:text-slate-500"
+          />
+          <input
+            type="datetime-local"
+            value={fromText}
+            onChange={(event) => setFromText(event.target.value)}
+            className="rounded border border-slate-700 bg-slate-800 px-2 py-1 text-sm [color-scheme:dark]"
+            title="Desde (hora del log)"
+          />
+          <input
+            type="datetime-local"
+            value={toText}
+            onChange={(event) => setToText(event.target.value)}
+            className="rounded border border-slate-700 bg-slate-800 px-2 py-1 text-sm [color-scheme:dark]"
+            title="Hasta (hora del log)"
           />
           {result && (
             <SummaryBar
