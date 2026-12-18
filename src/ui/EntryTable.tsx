@@ -13,6 +13,13 @@ const ROW_STYLES: Record<Classification, string> = {
   alert: 'text-rose-300 bg-rose-950/40',
 }
 
+const BADGES: Record<Classification, { label: string; className: string }> = {
+  alert: { label: 'alerta', className: 'bg-rose-400/15 text-rose-300' },
+  highlight: { label: 'inusual', className: 'bg-amber-400/15 text-amber-300' },
+  normal: { label: 'normal', className: 'bg-slate-700/40 text-slate-300' },
+  noise: { label: 'ruido', className: 'bg-slate-800/60 text-slate-500' },
+}
+
 interface EntryTableProps {
   entries: ClassifiedEntry[]
   selectedEntry: LogEntry | null
@@ -30,31 +37,49 @@ export function EntryTable({ entries, selectedEntry, onSelect }: EntryTableProps
   })
 
   return (
-    <div ref={scrollRef} className="h-full overflow-auto">
-      <div className="relative" style={{ height: virtualizer.getTotalSize() }}>
-        {virtualizer.getVirtualItems().map((item) => {
-          const row = entries[item.index]
-          if (!row) return null
-          const { entry, classification } = row
-          return (
-            <div
-              key={`${entry.source}:${entry.lineNumber}`}
-              onClick={() => onSelect(entry)}
-              className={`absolute left-0 flex w-full cursor-pointer gap-4 ${ROW_STYLES[classification]} ${
-                entry === selectedEntry
-                  ? 'ring-1 ring-inset ring-violet-400/60'
-                  : 'hover:bg-slate-900'
-              }`}
-              style={{ height: ROW_HEIGHT, transform: `translateY(${item.start}px)` }}
-            >
-              <div className="w-56 shrink-0">{formatTimestamp(entry.timestamp)}</div>
-              <div className="w-32 shrink-0">{entry.gm.name}</div>
-              <div className="truncate">
-                {entry.kind === 'command' ? entry.commandText : entry.actionText}
+    <div className="flex h-full flex-col">
+      <div className="flex shrink-0 gap-4 border-b border-slate-800 px-5 pl-3 py-2 text-xs uppercase text-slate-500">
+        <div className="w-44 shrink-0">Fecha</div>
+        <div className="w-32 shrink-0">GM</div>
+        <div className="min-w-0 flex-1">Comando / Acción</div>
+        <div className="w-20 shrink-0">Resultado</div>
+      </div>
+
+      <div ref={scrollRef} className="min-h-0 flex-1 overflow-auto">
+        <div className="relative" style={{ height: virtualizer.getTotalSize() }}>
+          {virtualizer.getVirtualItems().map((item) => {
+            const row = entries[item.index]
+            if (!row) return null
+            const { entry, classification } = row
+            return (
+              <div
+                key={`${entry.source}:${entry.lineNumber}`}
+                onClick={() => onSelect(entry)}
+                className={`absolute left-0 flex w-full cursor-pointer items-center gap-4 px-3 text-sm ${ROW_STYLES[classification]} ${
+                  entry === selectedEntry
+                    ? 'ring-1 ring-inset ring-violet-400/60'
+                    : 'hover:bg-slate-900'
+                }`}
+                style={{ height: ROW_HEIGHT, transform: `translateY(${item.start}px)` }}
+              >
+                <div className="w-44 shrink-0 font-mono text-xs text-slate-400">
+                  {formatTimestamp(entry.timestamp)}
+                </div>
+                <div className="w-32 shrink-0 truncate">{entry.gm.name}</div>
+                <div className="min-w-0 flex-1 truncate">
+                  {entry.kind === 'command' ? entry.commandText : entry.actionText}
+                </div>
+                <div className="w-20 shrink-0">
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-xs ${BADGES[classification].className}`}
+                  >
+                    {BADGES[classification].label}
+                  </span>
+                </div>
               </div>
-            </div>
-          )
-        })}
+            )
+          })}
+        </div>
       </div>
     </div>
   )
