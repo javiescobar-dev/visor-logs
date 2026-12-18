@@ -12,6 +12,7 @@ import { filterEntries } from '../application/filterEntries'
 import { SummaryBar } from './SummaryBar'
 import { ParseErrorsList } from './ParseErrorsList'
 import { parseFromInput, parseToInput } from './parseDateInput'
+import { Upload } from 'lucide-react'
 
 type DetailsPanel =
   | { kind: 'none' } // nada seleccionado
@@ -95,6 +96,7 @@ function App() {
 
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     void loadFiles(Array.from(event.target.files ?? []))
+    event.target.value = '' // una vez cargado, vaciamos el imput por si selecciona el mismo de nuevo
   }
 
   function toggleClassificationFilter(classification: Classification) {
@@ -117,7 +119,17 @@ function App() {
       {/* Centro: barra superior + tabla */}
       <main className="flex min-w-0 flex-1 flex-col">
         <header className="flex flex-wrap items-center gap-4 border-b border-slate-800 p-4">
-          <input type="file" accept=".log" multiple onChange={handleFileChange} />
+          <label className="flex cursor-pointer items-center gap-2 rounded bg-violet-500/20 px-3 py-1 text-sm text-violet-200 hover:bg-violet-500/30">
+            <Upload size={16} />
+            Cargar logs
+            <input
+              type="file"
+              accept=".log"
+              multiple
+              onChange={handleFileChange}
+              className="hidden"
+            />
+          </label>
           <select
             className="rounded border border-slate-700 bg-slate-800 px-2 py-1 text-sm"
             value={activeProfile?.id ?? ''}
@@ -183,11 +195,25 @@ function App() {
           </div>
         )}
         <div className="min-h-0 flex-1 p-4">
-          <EntryTable
-            entries={visibleEntries}
-            selectedEntry={selectedEntry}
-            onSelect={(entry) => setPanel({ kind: 'entry', entry })}
-          />
+          {!result ? (
+            <div className="flex h-full flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed border-slate-700 text-slate-500">
+              <Upload size={32} />
+              <p>Arrastra aquí tus ficheros .log o pulsa «Cargar logs»</p>
+              <p className="text-xs text-slate-600">
+                Todo se procesa en tu navegador: los logs no salen de tu equipo.
+              </p>
+            </div>
+          ) : visibleEntries.length === 0 ? (
+            <p className="mt-8 text-center text-sm text-slate-500">
+              Ninguna entrada coincide con los filtros actuales.
+            </p>
+          ) : (
+            <EntryTable
+              entries={visibleEntries}
+              selectedEntry={selectedEntry}
+              onSelect={(entry) => setPanel({ kind: 'entry', entry })}
+            />
+          )}
         </div>
       </main>
 
