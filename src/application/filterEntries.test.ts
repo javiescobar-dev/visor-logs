@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { ClassifiedEntry } from '../domain/GmProfile'
 import { actionEntry, commandEntry } from '../testing/fixtures'
-import { filterEntries } from './filterEntries'
+import { filterEntries, type EntryFilter } from './filterEntries'
 
 describe('filterEntries', () => {
+  const NO_FILTER: EntryFilter = { classification: null, text: '', from: null, to: null }
   const VELKARIS = { name: 'Velkaris', guidFull: null, guidLow: null, account: 1 }
   const entries: ClassifiedEntry[] = [
     { entry: commandEntry('die'), classification: 'alert' },
@@ -15,11 +16,11 @@ describe('filterEntries', () => {
   ]
 
   it('returns every entry when no criteria are set', () => {
-    expect(filterEntries(entries, { classification: null, text: '' })).toEqual(entries)
+    expect(filterEntries(entries, NO_FILTER)).toEqual(entries)
   })
 
   it('returns only the entries with the selected classification', () => {
-    expect(filterEntries(entries, { classification: 'alert', text: '' })).toEqual([
+    expect(filterEntries(entries, { ...NO_FILTER, classification: 'alert' })).toEqual([
       entries[0],
       entries[2],
       entries[4],
@@ -27,28 +28,55 @@ describe('filterEntries', () => {
   })
 
   it('finds entries by command text ignoring case', () => {
-    expect(filterEntries(entries, { classification: null, text: 'BAN' })).toEqual([entries[2]])
+    expect(filterEntries(entries, { ...NO_FILTER, text: 'BAN' })).toEqual([entries[2]])
   })
 
   it('finds action type entries correctly', () => {
     const actionEntries: ClassifiedEntry[] = [
       { entry: actionEntry('mail money: 50000 to: Thrandor'), classification: 'highlight' },
     ]
-    expect(filterEntries(entries, { classification: null, text: 'Thrandor' })).toEqual(
-      actionEntries,
-    )
+    expect(filterEntries(entries, { ...NO_FILTER, text: 'Thrandor' })).toEqual(actionEntries)
   })
 
   it('finds entries with gm name correctly', () => {
-    expect(filterEntries(entries, { classification: null, text: 'velkaris' })).toEqual([
+    expect(filterEntries(entries, { ...NO_FILTER, text: 'velkaris' })).toEqual([
       entries[4],
       entries[5],
     ])
   })
 
   it('combines text and classification criteria', () => {
-    expect(filterEntries(entries, { classification: 'alert', text: 'velkaris' })).toEqual([
-      entries[4],
-    ])
+    expect(
+      filterEntries(entries, { ...NO_FILTER, classification: 'alert', text: 'velkaris' }),
+    ).toEqual([entries[4]])
+  })
+
+  describe('date range', () => {
+    const at = (time: string) => new Date(`2025-01-01T${time}Z`)
+    const timed: ClassifiedEntry[] = [
+      { entry: commandEntry('die', { timestamp: at('09:00:00') }), classification: 'alert' },
+      { entry: commandEntry('die', { timestamp: at('10:00:00') }), classification: 'alert' },
+      { entry: commandEntry('die', { timestamp: at('11:00:00') }), classification: 'alert' },
+    ]
+
+    it('excludes entries before from, including the boundary', () => {
+      expect(filterEntries(timed, { ...NO_FILTER, from: at('10:00:00') })).toEqual([
+        timed[1],
+        timed[2],
+      ])
+    })
+
+    it('excludes entries after to, including the boundary', () => {
+      expect(filterEntries(timed, { ...NO_FILTER, to: at('10:00:00') })).toEqual([
+        timed[0],
+        timed[1],
+      ])
+    })
+
+    it('combines from and to', () => {
+      expect(
+        filterEntries(timed, { ...NO_FILTER, from: at('10:00:00'), to: at('10:00:00') }),
+      ).toEqual([timed[1]])
+    })
   })
 })

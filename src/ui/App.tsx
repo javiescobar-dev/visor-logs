@@ -43,7 +43,13 @@ function App() {
   )
   const summary = useMemo(() => summarizeAudit(classified), [classified])
   const visibleEntries = useMemo(
-    () => filterEntries(classified, { classification: classificationFilter, text: searchText }),
+    () =>
+      filterEntries(classified, {
+        classification: classificationFilter,
+        text: searchText,
+        from: null,
+        to: null,
+      }),
     [classified, classificationFilter, searchText],
   )
 
