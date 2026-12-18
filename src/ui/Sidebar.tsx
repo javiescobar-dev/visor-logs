@@ -1,3 +1,4 @@
+import { PanelLeftClose, PanelLeftOpen, ScrollText, SlidersHorizontal } from 'lucide-react'
 import { useState } from 'react'
 
 export function Sidebar() {
@@ -12,18 +13,29 @@ export function Sidebar() {
         title={collapsed ? 'Expandir menú' : 'Contraer menú'}
         className="text-slate-400 hover:text-slate-200"
       >
-        {collapsed ? '»' : '«'}
+        {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
       </button>
 
       {!collapsed && (
-        <>
-          <h1 className="text-lg font-semibold text-violet-300">Visor de Logs GM</h1>
-          <nav className="mt-6 flex flex-col gap-1 text-sm">
-            <span className="rounded bg-slate-800 px-3 py-2">Auditoría de Logs</span>
-            <span className="px-3 py-2 text-slate-500">Configuración de Perfiles</span>
-          </nav>
-        </>
+        <h1 className="mt-4 text-lg font-semibold text-violet-300">Visor de Logs GM</h1>
       )}
+
+      <nav className="mt-6 flex flex-col gap-1 text-sm">
+        <span
+          title="Auditoría de Logs"
+          className="flex items-center gap-3 rounded bg-slate-800 px-2 py-2"
+        >
+          <ScrollText size={18} className="shrink-0" />
+          {!collapsed && 'Auditoría de Logs'}
+        </span>
+        <span
+          title="Configuración de Perfiles"
+          className="flex items-center gap-3 px-2 py-2 text-slate-500"
+        >
+          <SlidersHorizontal size={18} className="shrink-0" />
+          {!collapsed && 'Configuración de Perfiles'}
+        </span>
+      </nav>
     </aside>
   )
 }
