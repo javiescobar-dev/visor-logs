@@ -29,6 +29,8 @@ function App() {
   const [isDragging, setIsDragging] = useState(false)
   const [fromText, setFromText] = useState('')
   const [toText, setToText] = useState('')
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [loadMessage, setLoadMessage] = useState<string | null>(null)
 
   // valores calculados a partir del estado seleccionado
   const activeProfile = profiles.find((p) => p.id === selectedProfileId) ?? profiles[0]
@@ -68,12 +70,27 @@ function App() {
 
   async function loadFiles(files: File[]) {
     const logFiles = files.filter((file) => file.name.toLowerCase().endsWith('.log'))
-    if (logFiles.length === 0) return
-    const contents = await Promise.all(
-      logFiles.map(async (file) => ({ name: file.name, content: await file.text() })),
-    )
-    setResult(parseLogFiles.execute(contents))
-    setPanel({ kind: 'none' })
+    if (logFiles.length === 0) {
+      setLoadError('Ninguno de los ficheros tiene extensión .log')
+      setLoadMessage(null)
+      return
+    }
+    const ignoredCount = files.length - logFiles.length
+    try {
+      const contents = await Promise.all(
+        logFiles.map(async (file) => ({ name: file.name, content: await file.text() })),
+      )
+      setResult(parseLogFiles.execute(contents))
+      setPanel({ kind: 'none' })
+      setLoadError(null)
+      setLoadMessage(
+        ignoredCount > 0 ? `Se han ignorado ${ignoredCount} ficheros sin extensión .log` : null,
+      )
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      setLoadError(`No se pudieron cargar los ficheros: ${message}`)
+      setLoadMessage(null)
+    }
   }
 
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
@@ -143,6 +160,28 @@ function App() {
             />
           )}
         </header>
+        {loadError && (
+          <div className="flex items-center justify-between border-b border-rose-900/50 bg-rose-950/40 px-4 py-2 text-sm text-rose-200">
+            <span>{loadError}</span>
+            <button
+              onClick={() => setLoadError(null)}
+              className="text-rose-300 hover:text-rose-100"
+            >
+              ✕
+            </button>
+          </div>
+        )}
+        {loadMessage && (
+          <div className="flex items-center justify-between border-b border-amber-900/50 bg-amber-950/40 px-4 py-2 text-sm text-amber-200">
+            <span>{loadMessage}</span>
+            <button
+              onClick={() => setLoadMessage(null)}
+              className="text-amber-300 hover:text-amber-100"
+            >
+              ✕
+            </button>
+          </div>
+        )}
         <div className="min-h-0 flex-1 p-4">
           <EntryTable
             entries={visibleEntries}
