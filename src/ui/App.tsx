@@ -44,16 +44,26 @@ function App() {
     () => (result && activeProfile ? applyProfileRules.execute(result.entries, activeProfile) : []),
     [result, activeProfile],
   )
-  const summary = useMemo(() => summarizeAudit(classified), [classified])
-  const visibleEntries = useMemo(
+  const scopedEntries = useMemo(
     () =>
       filterEntries(classified, {
-        classification: classificationFilter,
+        classification: null,
         text: searchText,
         from: parseFromInput(fromText),
         to: parseToInput(toText),
       }),
-    [classified, classificationFilter, searchText, fromText, toText],
+    [classified, searchText, fromText, toText],
+  )
+  const summary = useMemo(() => summarizeAudit(scopedEntries), [scopedEntries])
+  const visibleEntries = useMemo(
+    () =>
+      filterEntries(scopedEntries, {
+        classification: classificationFilter,
+        text: '',
+        from: null,
+        to: null,
+      }),
+    [scopedEntries, classificationFilter],
   )
 
   async function loadFiles(files: File[]) {
