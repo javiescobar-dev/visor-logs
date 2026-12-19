@@ -1,3 +1,4 @@
+import { FileWarning } from 'lucide-react'
 import type { AuditSummary } from '../domain/AuditSummary'
 import type { Classification } from '../domain/GmProfile'
 
@@ -32,10 +33,15 @@ export function SummaryBar({
         {summary.byClassification.highlight.toLocaleString('es-ES')} inusuales
       </button>
       <button
-        onClick={() => onShowErrors()}
-        className={`rounded px-2 py-0.5 text-amber-300 ${'hover:bg-slate-800'}`}
+        onClick={onShowErrors}
+        disabled={errorCount === 0}
+        title={
+          errorCount === 0 ? 'No hay líneas con errores' : 'Ver líneas que no se pudieron leer'
+        }
+        className="flex items-center gap-1 rounded px-2 py-0.5 text-sky-300 hover:bg-slate-800 disabled:cursor-default disabled:text-slate-600 disabled:hover:bg-transparent"
       >
-        {errorCount} errores
+        <FileWarning size={14} />
+        {errorCount.toLocaleString('es-ES')} errores
       </button>
     </div>
   )
