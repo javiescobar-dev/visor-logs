@@ -14,6 +14,7 @@ import { ParseErrorsList } from './ParseErrorsList'
 import { parseFromInput, parseToInput, toDateInputValue } from './parseDateInput'
 import { Upload } from 'lucide-react'
 import { rangeStart } from '../application/rangeStart'
+import { Notice, type NoticeData } from './Notice'
 
 type DetailsPanel =
   | { kind: 'none' } // nada seleccionado
@@ -33,8 +34,7 @@ function App() {
   const [isDragging, setIsDragging] = useState(false)
   const [fromText, setFromText] = useState('')
   const [toText, setToText] = useState('')
-  const [loadError, setLoadError] = useState<string | null>(null)
-  const [loadMessage, setLoadMessage] = useState<string | null>(null)
+  const [notice, setNotice] = useState<NoticeData | null>(null)
   const [rangePreset, setRangePreset] = useState<RangePreset>('30')
 
   // valores calculados a partir del estado seleccionado
@@ -76,8 +76,7 @@ function App() {
   async function loadFiles(files: File[]) {
     const logFiles = files.filter((file) => file.name.toLowerCase().endsWith('.log'))
     if (logFiles.length === 0) {
-      setLoadError('Ninguno de los ficheros tiene extensión .log')
-      setLoadMessage(null)
+      setNotice({ kind: 'error', text: 'Ninguno de los ficheros tiene extensión .log' })
       return
     }
     const ignoredCount = files.length - logFiles.length
@@ -89,14 +88,14 @@ function App() {
       setResult(parsed)
       applyRangePreset(rangePreset === 'custom' ? '30' : rangePreset, parsed.entries)
       setPanel({ kind: 'none' })
-      setLoadError(null)
-      setLoadMessage(
-        ignoredCount > 0 ? `Se han ignorado ${ignoredCount} ficheros sin extensión .log` : null,
+      setNotice(
+        ignoredCount > 0
+          ? { kind: 'warning', text: `Se han ignorado ${ignoredCount} ficheros sin extensión .log` }
+          : null,
       )
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
-      setLoadError(`No se pudieron cargar los ficheros: ${message}`)
-      setLoadMessage(null)
+      setNotice({ kind: 'error', text: `No se pudieron cargar los ficheros: ${message}` })
     }
   }
 
@@ -210,28 +209,7 @@ function App() {
             />
           )}
         </header>
-        {loadError && (
-          <div className="flex items-center justify-between border-b border-rose-900/50 bg-rose-950/40 px-4 py-2 text-sm text-rose-200">
-            <span>{loadError}</span>
-            <button
-              onClick={() => setLoadError(null)}
-              className="text-rose-300 hover:text-rose-100"
-            >
-              ✕
-            </button>
-          </div>
-        )}
-        {loadMessage && (
-          <div className="flex items-center justify-between border-b border-amber-900/50 bg-amber-950/40 px-4 py-2 text-sm text-amber-200">
-            <span>{loadMessage}</span>
-            <button
-              onClick={() => setLoadMessage(null)}
-              className="text-amber-300 hover:text-amber-100"
-            >
-              ✕
-            </button>
-          </div>
-        )}
+        {notice && <Notice notice={notice} onClose={() => setNotice(null)} />}
         <div className="min-h-0 flex-1 p-4">
           {!result ? (
             <div className="flex h-full flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed border-slate-700 text-slate-500">
