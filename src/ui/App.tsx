@@ -11,13 +11,16 @@ import { summarizeAudit } from '../domain/AuditSummary'
 import { filterEntries } from '../application/filterEntries'
 import { SummaryBar } from './SummaryBar'
 import { ParseErrorsList } from './ParseErrorsList'
-import { parseFromInput, parseToInput } from './parseDateInput'
+import { parseFromInput, parseToInput, toDateInputValue } from './parseDateInput'
 import { Upload } from 'lucide-react'
+import { rangeStart } from '../application/rangeStart'
 
 type DetailsPanel =
   | { kind: 'none' } // nada seleccionado
   | { kind: 'entry'; entry: LogEntry } // detalles de una fila
   | { kind: 'errors' } // lista de errores de parseo
+
+type RangePreset = '30' | '90' | 'all' | 'custom'
 
 function App() {
   // estado
@@ -32,6 +35,7 @@ function App() {
   const [toText, setToText] = useState('')
   const [loadError, setLoadError] = useState<string | null>(null)
   const [loadMessage, setLoadMessage] = useState<string | null>(null)
+  const [rangePreset, setRangePreset] = useState<RangePreset>('30')
 
   // valores calculados a partir del estado seleccionado
   const activeProfile = profiles.find((p) => p.id === selectedProfileId) ?? profiles[0]
@@ -81,7 +85,9 @@ function App() {
       const contents = await Promise.all(
         logFiles.map(async (file) => ({ name: file.name, content: await file.text() })),
       )
-      setResult(parseLogFiles.execute(contents))
+      const parsed = parseLogFiles.execute(contents)
+      setResult(parsed)
+      applyRangePreset(rangePreset === 'custom' ? '30' : rangePreset, parsed.entries)
       setPanel({ kind: 'none' })
       setLoadError(null)
       setLoadMessage(
@@ -102,6 +108,18 @@ function App() {
   function toggleClassificationFilter(classification: Classification) {
     setClassificationFilter((current) => (current === classification ? null : classification))
   }
+
+  function applyRangePreset(preset: RangePreset, entries: LogEntry[]) {
+    setRangePreset(preset)
+    setToText('')
+    if (preset === 'all' || preset === 'custom') {
+      setFromText('')
+      return
+    }
+    const start = rangeStart(entries, Number(preset))
+    setFromText(start ? toDateInputValue(start) : '')
+  }
+
   return (
     <div
       className="relative flex h-screen bg-slate-950 text-slate-200"
@@ -151,17 +169,37 @@ function App() {
           <input
             type="datetime-local"
             value={fromText}
-            onChange={(event) => setFromText(event.target.value)}
+            onChange={(event) => {
+              setFromText(event.target.value)
+              setRangePreset('custom')
+            }}
             className="rounded border border-slate-700 bg-slate-800 px-2 py-1 text-sm [color-scheme:dark]"
             title="Desde (hora del log)"
           />
           <input
             type="datetime-local"
             value={toText}
-            onChange={(event) => setToText(event.target.value)}
+            onChange={(event) => {
+              setToText(event.target.value)
+              setRangePreset('custom')
+            }}
             className="rounded border border-slate-700 bg-slate-800 px-2 py-1 text-sm [color-scheme:dark]"
             title="Hasta (hora del log)"
           />
+          <select
+            value={rangePreset}
+            onChange={(event) =>
+              applyRangePreset(event.target.value as RangePreset, result?.entries ?? [])
+            }
+            className="rounded border border-slate-700 bg-slate-800 px-2 py-1 text-sm"
+          >
+            <option value="30">Último mes</option>
+            <option value="90">Últimos 90 días</option>
+            <option value="all">Todo</option>
+            <option value="custom" disabled>
+              Personalizado
+            </option>
+          </select>
           {result && (
             <SummaryBar
               summary={summary}
