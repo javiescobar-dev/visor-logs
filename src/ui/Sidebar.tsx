@@ -16,9 +16,7 @@ export function Sidebar() {
         {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
       </button>
 
-      {!collapsed && (
-        <h1 className="mt-4 text-lg font-semibold text-violet-300">Visor de Logs GM</h1>
-      )}
+      {!collapsed && <h1 className="mt-4 text-lg font-semibold text-violet-300">Visor de Logs</h1>}
 
       <nav className="mt-6 flex flex-col gap-1 text-sm">
         <span
