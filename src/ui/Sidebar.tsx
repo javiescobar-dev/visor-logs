@@ -1,4 +1,10 @@
-import { PanelLeftClose, PanelLeftOpen, ScrollText, SlidersHorizontal } from 'lucide-react'
+import {
+  PanelLeftClose,
+  PanelLeftOpen,
+  ScrollText,
+  ShieldCheck,
+  SlidersHorizontal,
+} from 'lucide-react'
 import { useState } from 'react'
 
 export function Sidebar() {
@@ -6,7 +12,7 @@ export function Sidebar() {
 
   return (
     <aside
-      className={`${collapsed ? 'w-14' : 'w-56'} shrink-0 overflow-hidden border-r border-slate-800 bg-slate-900 p-4 transition-[width] duration-200`}
+      className={`flex flex-col ${collapsed ? 'w-14' : 'w-56'} shrink-0 overflow-hidden border-r border-slate-800 bg-slate-900 p-4 transition-[width] duration-200`}
     >
       <button
         onClick={() => setCollapsed((current) => !current)}
@@ -34,6 +40,13 @@ export function Sidebar() {
           {!collapsed && 'Configuración de Perfiles'}
         </span>
       </nav>
+      <div
+        title="Local-first: los logs se procesan en tu navegador y no salen de tu equipo"
+        className="mt-auto flex items-center gap-2 text-xs text-slate-500"
+      >
+        <ShieldCheck size={16} className="shrink-0 text-emerald-300/70" />
+        {!collapsed && 'Procesado local'}
+      </div>
     </aside>
   )
 }
