@@ -12,7 +12,7 @@ export function EntryDetails({ entry }: EntryDetailsProps) {
     entry.kind !== 'action' ? (entry.origin.kind === 'game' ? entry.origin.position : null) : null
 
   return (
-    <div className="mt-4 flex flex-col gap-4 text-sm">
+    <div className="flex flex-col gap-4 text-sm">
       <DetailSection title="Game Master">
         <p>
           {entry.gm.name} <span className="text-slate-500">(cuenta {entry.gm.account})</span>

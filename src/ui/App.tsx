@@ -12,7 +12,7 @@ import { filterEntries } from '../application/filterEntries'
 import { SummaryBar } from './SummaryBar'
 import { ParseErrorsList } from './ParseErrorsList'
 import { parseFromInput, parseToInput, toDateInputValue } from './parseDateInput'
-import { Upload } from 'lucide-react'
+import { MousePointerClick, Upload } from 'lucide-react'
 import { rangeStart } from '../application/rangeStart'
 import { Notice, type NoticeData } from './Notice'
 import { DateRangeFilter, type RangePreset } from './DateRangeFilter'
@@ -21,6 +21,12 @@ type DetailsPanel =
   | { kind: 'none' } // nada seleccionado
   | { kind: 'entry'; entry: LogEntry } // detalles de una fila
   | { kind: 'errors' } // lista de errores de parseo
+
+const PANEL_TITLES: Record<DetailsPanel['kind'], string> = {
+  none: 'Detalles del evento',
+  entry: 'Detalles del evento',
+  errors: 'Líneas con errores',
+}
 
 function App() {
   // estado
@@ -221,13 +227,20 @@ function App() {
       </main>
 
       {/* Derecha: detalles */}
-      <aside className="w-96 shrink-0 border-l border-slate-800 bg-slate-900 p-4">
-        <h2 className="text-sm font-semibold text-slate-400">Detalles del Evento</h2>
-        {panel.kind === 'none' && (
-          <p className="mt-4 text-sm text-slate-500">Selecciona una fila para ver sus detalles.</p>
-        )}
-        {panel.kind === 'entry' && <EntryDetails entry={panel.entry} />}
-        {panel.kind === 'errors' && <ParseErrorsList errors={result?.errors ?? []} />}
+      <aside className="flex w-96 shrink-0 flex-col border-l border-slate-800 bg-slate-900">
+        <h2 className="shrink-0 border-b border-slate-800 p-4 text-sm font-semibold text-slate-400">
+          {PANEL_TITLES[panel.kind]}
+        </h2>
+        <div className="min-h-0 flex-1 overflow-auto p-4">
+          {panel.kind === 'none' && (
+            <div className="mt-12 flex flex-col items-center gap-2 text-center text-sm text-slate-500">
+              <MousePointerClick size={28} className="text-slate-600" />
+              Selecciona una fila para ver sus detalles.
+            </div>
+          )}
+          {panel.kind === 'entry' && <EntryDetails entry={panel.entry} />}
+          {panel.kind === 'errors' && <ParseErrorsList errors={result?.errors ?? []} />}
+        </div>
       </aside>
       {isDragging && (
         <div

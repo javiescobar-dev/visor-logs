@@ -7,10 +7,9 @@ interface ParseErrorsListProps {
 }
 
 export function ParseErrorsList({ errors }: ParseErrorsListProps) {
-  if (errors.length === 0)
-    return <p className="mt-4 text-sm text-slate-500">No hay errores de parseo</p>
+  if (errors.length === 0) return <p className="text-sm text-slate-500">No hay errores de parseo</p>
   return (
-    <div className="mt-4 flex flex-col gap-4">
+    <div className="flex flex-col gap-4">
       {errors.map((e) => (
         <DetailSection
           key={`${e.source}:${e.lineNumber}`}
