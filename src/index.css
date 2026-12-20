@@ -1,11 +1,13 @@
 @import 'tailwindcss';
 
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-slate-700) transparent;
-}
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-slate-700) transparent;
+  }
 
-:focus-visible {
-  outline: 2px solid var(--color-violet-400);
-  outline-offset: 2px;
+  :focus-visible {
+    outline: 2px solid var(--color-violet-400);
+    outline-offset: 2px;
+  }
 }
