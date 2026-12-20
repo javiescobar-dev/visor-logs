@@ -16,6 +16,7 @@ import { MousePointerClick, Upload } from 'lucide-react'
 import { rangeStart } from '../application/rangeStart'
 import { Notice, type NoticeData } from './Notice'
 import { DateRangeFilter, type RangePreset } from './DateRangeFilter'
+import { controlClass } from './styles'
 
 type DetailsPanel =
   | { kind: 'none' } // nada seleccionado
@@ -142,7 +143,7 @@ function App() {
       <main className="flex min-w-0 flex-1 flex-col">
         <header className="flex flex-col gap-3 border-b border-slate-800 p-4">
           <div className="flex flex-wrap items-center gap-4">
-            <label className="flex cursor-pointer items-center gap-2 rounded bg-violet-500/20 px-3 py-1 text-sm text-violet-200 hover:bg-violet-500/30">
+            <label className="flex cursor-pointer items-center gap-2 rounded bg-violet-500/20 px-3 py-1 text-sm text-violet-200 hover:bg-violet-500/30 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-violet-400">
               <Upload size={16} />
               Cargar logs
               <input
@@ -150,12 +151,12 @@ function App() {
                 accept=".log"
                 multiple
                 onChange={handleFileChange}
-                className="hidden"
+                className="sr-only"
               />
             </label>
             <label className="flex items-center gap-2 text-sm text-slate-400">
               <select
-                className="rounded border border-slate-700 bg-slate-800 px-2 py-1 text-sm"
+                className={controlClass}
                 value={activeProfile?.id ?? ''}
                 onChange={(event) => setSelectedProfileId(event.target.value)}
               >
@@ -184,7 +185,7 @@ function App() {
               value={searchText}
               onChange={(event) => setSearchText(event.target.value)}
               placeholder="Buscar comando, acción o GM…"
-              className="min-w-48 flex-1 rounded border border-slate-700 bg-slate-800 px-2 py-1 text-sm placeholder:text-slate-500"
+              className={`${controlClass} min-w-48 flex-1 placeholder:text-slate-500`}
             />
             <DateRangeFilter
               preset={rangePreset}

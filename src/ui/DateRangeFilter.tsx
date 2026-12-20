@@ -1,3 +1,5 @@
+import { controlClass } from './styles'
+
 export type RangePreset = '30' | '90' | 'all' | 'custom'
 
 interface DateRangeFilterProps {
@@ -22,7 +24,7 @@ export function DateRangeFilter({
       <select
         value={preset}
         onChange={(event) => onPresetChange(event.target.value as RangePreset)}
-        className="rounded border border-slate-700 bg-slate-800 px-2 py-1 text-sm"
+        className={controlClass}
       >
         <option value="30">Último mes</option>
         <option value="90">Últimos 90 días</option>
@@ -35,7 +37,7 @@ export function DateRangeFilter({
         type="datetime-local"
         value={fromText}
         onChange={(event) => onFromChange(event.target.value)}
-        className="rounded border border-slate-700 bg-slate-800 px-2 py-1 text-sm [color-scheme:dark]"
+        className={`${controlClass} [color-scheme:dark]`}
         title="Desde (hora del log)"
       />
       <span className="text-slate-500">–</span>
@@ -43,7 +45,7 @@ export function DateRangeFilter({
         type="datetime-local"
         value={toText}
         onChange={(event) => onToChange(event.target.value)}
-        className="rounded border border-slate-700 bg-slate-800 px-2 py-1 text-sm [color-scheme:dark]"
+        className={`${controlClass} [color-scheme:dark]`}
         title="Hasta (hora del log)"
       />
     </div>
