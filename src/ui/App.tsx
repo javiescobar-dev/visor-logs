@@ -15,13 +15,12 @@ import { parseFromInput, parseToInput, toDateInputValue } from './parseDateInput
 import { Upload } from 'lucide-react'
 import { rangeStart } from '../application/rangeStart'
 import { Notice, type NoticeData } from './Notice'
+import { DateRangeFilter, type RangePreset } from './DateRangeFilter'
 
 type DetailsPanel =
   | { kind: 'none' } // nada seleccionado
   | { kind: 'entry'; entry: LogEntry } // detalles de una fila
   | { kind: 'errors' } // lista de errores de parseo
-
-type RangePreset = '30' | '90' | 'all' | 'custom'
 
 function App() {
   // estado
@@ -135,79 +134,67 @@ function App() {
 
       {/* Centro: barra superior + tabla */}
       <main className="flex min-w-0 flex-1 flex-col">
-        <header className="flex flex-wrap items-center gap-4 border-b border-slate-800 p-4">
-          <label className="flex cursor-pointer items-center gap-2 rounded bg-violet-500/20 px-3 py-1 text-sm text-violet-200 hover:bg-violet-500/30">
-            <Upload size={16} />
-            Cargar logs
+        <header className="flex flex-col gap-3 border-b border-slate-800 p-4">
+          <div className="flex flex-wrap items-center gap-4">
+            <label className="flex cursor-pointer items-center gap-2 rounded bg-violet-500/20 px-3 py-1 text-sm text-violet-200 hover:bg-violet-500/30">
+              <Upload size={16} />
+              Cargar logs
+              <input
+                type="file"
+                accept=".log"
+                multiple
+                onChange={handleFileChange}
+                className="hidden"
+              />
+            </label>
+            <label className="flex items-center gap-2 text-sm text-slate-400">
+              <select
+                className="rounded border border-slate-700 bg-slate-800 px-2 py-1 text-sm"
+                value={activeProfile?.id ?? ''}
+                onChange={(event) => setSelectedProfileId(event.target.value)}
+              >
+                {profiles.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {result && (
+              <div className="ml-auto">
+                <SummaryBar
+                  summary={summary}
+                  errorCount={result.errors.length}
+                  activeFilter={classificationFilter}
+                  onToggleFilter={toggleClassificationFilter}
+                  onShowErrors={() => setPanel({ kind: 'errors' })}
+                />
+              </div>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
             <input
-              type="file"
-              accept=".log"
-              multiple
-              onChange={handleFileChange}
-              className="hidden"
+              type="search"
+              value={searchText}
+              onChange={(event) => setSearchText(event.target.value)}
+              placeholder="Buscar comando, acción o GM…"
+              className="min-w-48 flex-1 rounded border border-slate-700 bg-slate-800 px-2 py-1 text-sm placeholder:text-slate-500"
             />
-          </label>
-          <select
-            className="rounded border border-slate-700 bg-slate-800 px-2 py-1 text-sm"
-            value={activeProfile?.id ?? ''}
-            onChange={(event) => setSelectedProfileId(event.target.value)}
-          >
-            {profiles.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-          <input
-            type="search"
-            value={searchText}
-            onChange={(event) => setSearchText(event.target.value)}
-            placeholder="Buscar comando, acción o GM…"
-            className="w-64 rounded border border-slate-700 bg-slate-800 px-2 py-1 text-sm placeholder:text-slate-500"
-          />
-          <input
-            type="datetime-local"
-            value={fromText}
-            onChange={(event) => {
-              setFromText(event.target.value)
-              setRangePreset('custom')
-            }}
-            className="rounded border border-slate-700 bg-slate-800 px-2 py-1 text-sm [color-scheme:dark]"
-            title="Desde (hora del log)"
-          />
-          <input
-            type="datetime-local"
-            value={toText}
-            onChange={(event) => {
-              setToText(event.target.value)
-              setRangePreset('custom')
-            }}
-            className="rounded border border-slate-700 bg-slate-800 px-2 py-1 text-sm [color-scheme:dark]"
-            title="Hasta (hora del log)"
-          />
-          <select
-            value={rangePreset}
-            onChange={(event) =>
-              applyRangePreset(event.target.value as RangePreset, result?.entries ?? [])
-            }
-            className="rounded border border-slate-700 bg-slate-800 px-2 py-1 text-sm"
-          >
-            <option value="30">Último mes</option>
-            <option value="90">Últimos 90 días</option>
-            <option value="all">Todo</option>
-            <option value="custom" disabled>
-              Personalizado
-            </option>
-          </select>
-          {result && (
-            <SummaryBar
-              summary={summary}
-              errorCount={result.errors.length}
-              activeFilter={classificationFilter}
-              onToggleFilter={toggleClassificationFilter}
-              onShowErrors={() => setPanel({ kind: 'errors' })}
+            <DateRangeFilter
+              preset={rangePreset}
+              fromText={fromText}
+              toText={toText}
+              onPresetChange={(preset) => applyRangePreset(preset, result?.entries ?? [])}
+              onFromChange={(value) => {
+                setFromText(value)
+                setRangePreset('custom')
+              }}
+              onToChange={(value) => {
+                setToText(value)
+                setRangePreset('custom')
+              }}
             />
-          )}
+          </div>
         </header>
         {notice && <Notice notice={notice} onClose={() => setNotice(null)} />}
         <div className="min-h-0 flex-1 p-4">
