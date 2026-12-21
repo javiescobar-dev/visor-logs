@@ -9,7 +9,7 @@ import type { LogEntry } from '../domain/LogEntry'
 import { EntryDetails } from './EntryDetails'
 import { summarizeAudit } from '../domain/AuditSummary'
 import { filterEntries } from '../application/filterEntries'
-import { SummaryBar } from './SummaryBar'
+import { SummaryPanel } from './SummaryPanel'
 import { ParseErrorsList } from './ParseErrorsList'
 import { parseFromInput, parseToInput, toDateInputValue } from './parseDateInput'
 import { MousePointerClick, Search, Upload } from 'lucide-react'
@@ -204,19 +204,18 @@ function App() {
               }}
             />
           </div>
-
-          {/* Provisional: en el paso 4 los contadores pasan al bloque "Resumen" */}
-          {result && (
-            <SummaryBar
-              summary={summary}
-              errorCount={result.errors.length}
-              activeFilter={classificationFilter}
-              onToggleFilter={toggleClassificationFilter}
-              onShowErrors={() => setPanel({ kind: 'errors' })}
-            />
-          )}
         </header>
         {notice && <Notice notice={notice} onClose={() => setNotice(null)} />}
+        {result && (
+          <SummaryPanel
+            summary={summary}
+            errorCount={result.errors.length}
+            activeFilter={classificationFilter}
+            onToggleFilter={toggleClassificationFilter}
+            onClearFilter={() => setClassificationFilter(null)}
+            onShowErrors={() => setPanel({ kind: 'errors' })}
+          />
+        )}
         <div className="min-h-0 flex-1 p-4">
           {!result ? (
             <div className="flex h-full flex-col items-center justify-center gap-3 rounded border-2 border-dashed border-slate-700 text-slate-500">
