@@ -84,7 +84,7 @@ export function EntryTable({ entries, selectedEntry, onSelect }: EntryTableProps
                 onClick={() => onSelect(entry)}
                 className={`absolute left-0 flex w-full cursor-pointer items-center gap-4 px-3 text-sm ${ROW_STYLES[classification]} ${
                   entry === selectedEntry
-                    ? 'ring-2 ring-inset ring-violet-400'
+                    ? 'ring-2 ring-inset ring-accent-300'
                     : 'hover:bg-slate-900'
                 }`}
                 style={{ height: ROW_HEIGHT, transform: `translateY(${item.start}px)` }}

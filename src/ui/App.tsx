@@ -143,7 +143,7 @@ function App() {
       <main className="flex min-w-0 flex-1 flex-col">
         <header className="flex flex-col gap-3 border-b border-slate-800 p-4">
           <div className="flex flex-wrap items-center gap-4">
-            <label className="flex cursor-pointer items-center gap-2 rounded bg-violet-500/20 px-3 py-1 text-sm text-violet-200 hover:bg-violet-500/30 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-violet-400">
+            <label className="flex cursor-pointer items-center gap-2 rounded bg-accent-400 px-3 py-1 text-sm font-medium text-slate-950 hover:bg-accent-300 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent-400">
               <Upload size={16} />
               Cargar logs
               <input

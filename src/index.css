@@ -7,6 +7,14 @@
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 }
 
+/* Color de acento de la app: un solo sitio para cambiarlo.
+   Crea las clases bg-accent-400, text-accent-300, ring-accent-300... */
+@theme inline {
+  --color-accent-200: var(--color-sky-200);
+  --color-accent-300: var(--color-sky-300);
+  --color-accent-400: var(--color-sky-400);
+}
+
 @layer base {
   * {
     scrollbar-width: thin;
@@ -14,7 +22,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-violet-400);
+    outline: 2px solid var(--color-accent-400);
     outline-offset: 2px;
   }
 }

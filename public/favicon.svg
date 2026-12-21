@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
   <!-- Fondo: slate-900 redondeado (sin negro puro) -->
   <rect width="32" height="32" rx="7" fill="#0f172a" />
-  <!-- Documento de log: violet-300 -->
-  <rect x="6" y="4.5" width="15" height="20" rx="2.5" stroke="#c4b5fd" stroke-width="2" />
+  <!-- Documento de log: sky-300 (color de acento) -->
+  <rect x="6" y="4.5" width="15" height="20" rx="2.5" stroke="#7dd3fc" stroke-width="2" />
   <!-- Líneas del log -->
-  <path d="M9.5 10h8M9.5 14h8M9.5 18h4.5" stroke="#c4b5fd" stroke-width="1.8" stroke-linecap="round" opacity="0.7" />
+  <path d="M9.5 10h8M9.5 14h8M9.5 18h4.5" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round" opacity="0.7" />
   <!-- Lupa: el cristal tapa la esquina del documento -->
-  <circle cx="21" cy="21" r="5" fill="#0f172a" stroke="#ddd6fe" stroke-width="2.2" />
-  <path d="M24.7 24.7 28 28" stroke="#ddd6fe" stroke-width="2.6" stroke-linecap="round" />
+  <circle cx="21" cy="21" r="5" fill="#0f172a" stroke="#bae6fd" stroke-width="2.2" />
+  <path d="M24.7 24.7 28 28" stroke="#bae6fd" stroke-width="2.6" stroke-linecap="round" />
 </svg>

@@ -18,7 +18,7 @@ export function CopyButton({ text }: CopyButtonProps) {
     <button
       onClick={handleClick}
       title="Copiar al portapapeles"
-      className="flex items-center gap-1 text-xs text-violet-300 hover:text-violet-200"
+      className="flex items-center gap-1 text-xs text-accent-300 hover:text-accent-200"
     >
       {copied ? <Check size={14} /> : <Copy size={14} />}
       {copied ? '¡Copiado!' : 'Copiar'}
