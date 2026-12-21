@@ -1,5 +1,12 @@
 @import 'tailwindcss';
 
+/* Tipografías propias (empaquetadas con la app, sin peticiones a terceros).
+   Sustituyen a las de sistema en las clases font-sans (por defecto) y font-mono. */
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+}
+
 @layer base {
   * {
     scrollbar-width: thin;
