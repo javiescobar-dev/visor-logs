@@ -20,8 +20,9 @@ export function DateRangeFilter({
   onToChange,
 }: DateRangeFilterProps) {
   return (
-    <div className="flex items-center gap-3 text-sm">
+    <div className="flex flex-wrap items-center gap-2 text-sm">
       <select
+        aria-label="Rango de fechas"
         value={preset}
         onChange={(event) => onPresetChange(event.target.value as RangePreset)}
         className={controlClass}
@@ -29,25 +30,31 @@ export function DateRangeFilter({
         <option value="30">Último mes</option>
         <option value="90">Últimos 90 días</option>
         <option value="all">Todo</option>
-        <option value="custom" disabled>
-          Personalizado
-        </option>
+        <option value="custom">Personalizado…</option>
       </select>
-      <input
-        type="datetime-local"
-        value={fromText}
-        onChange={(event) => onFromChange(event.target.value)}
-        className={`${controlClass} [color-scheme:dark]`}
-        title="Desde (hora del log)"
-      />
-      <span className="text-slate-500">–</span>
-      <input
-        type="datetime-local"
-        value={toText}
-        onChange={(event) => onToChange(event.target.value)}
-        className={`${controlClass} [color-scheme:dark]`}
-        title="Hasta (hora del log)"
-      />
+
+      {/* Las fechas exactas solo se muestran en modo personalizado */}
+      {preset === 'custom' && (
+        <>
+          <input
+            type="datetime-local"
+            aria-label="Desde"
+            value={fromText}
+            onChange={(event) => onFromChange(event.target.value)}
+            className={`${controlClass} [color-scheme:dark]`}
+            title="Desde (hora del log)"
+          />
+          <span className="text-slate-400">–</span>
+          <input
+            type="datetime-local"
+            aria-label="Hasta"
+            value={toText}
+            onChange={(event) => onToChange(event.target.value)}
+            className={`${controlClass} [color-scheme:dark]`}
+            title="Hasta (hora del log)"
+          />
+        </>
+      )}
     </div>
   )
 }

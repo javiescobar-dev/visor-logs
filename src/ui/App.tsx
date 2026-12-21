@@ -12,7 +12,7 @@ import { filterEntries } from '../application/filterEntries'
 import { SummaryBar } from './SummaryBar'
 import { ParseErrorsList } from './ParseErrorsList'
 import { parseFromInput, parseToInput, toDateInputValue } from './parseDateInput'
-import { MousePointerClick, Upload } from 'lucide-react'
+import { MousePointerClick, Search, Upload } from 'lucide-react'
 import { rangeStart } from '../application/rangeStart'
 import { Notice, type NoticeData } from './Notice'
 import { DateRangeFilter, type RangePreset } from './DateRangeFilter'
@@ -116,8 +116,10 @@ function App() {
 
   function applyRangePreset(preset: RangePreset, entries: LogEntry[]) {
     setRangePreset(preset)
+    // Al pasar a personalizado se conservan las fechas actuales como punto de partida
+    if (preset === 'custom') return
     setToText('')
-    if (preset === 'all' || preset === 'custom') {
+    if (preset === 'all') {
       setFromText('')
       return
     }
@@ -141,20 +143,12 @@ function App() {
 
       {/* Centro: barra superior + tabla */}
       <main className="flex min-w-0 flex-1 flex-col">
-        <header className="flex flex-col gap-3 border-b border-slate-800 p-4">
+        <header className="flex flex-col gap-3 border-b border-slate-800 px-6 py-4">
+          {/* Fila 1: qué estoy mirando (título + perfil) y la acción principal */}
           <div className="flex flex-wrap items-center gap-4">
-            <label className="flex cursor-pointer items-center gap-2 rounded bg-accent-400 px-3 py-1 text-sm font-medium text-slate-950 hover:bg-accent-300 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent-400">
-              <Upload size={16} />
-              Cargar logs
-              <input
-                type="file"
-                accept=".log"
-                multiple
-                onChange={handleFileChange}
-                className="sr-only"
-              />
-            </label>
+            <h2 className="text-xl font-semibold text-slate-100">Auditoría</h2>
             <label className="flex items-center gap-2 text-sm text-slate-400">
+              Perfil
               <select
                 className={controlClass}
                 value={activeProfile?.id ?? ''}
@@ -167,26 +161,34 @@ function App() {
                 ))}
               </select>
             </label>
-            {result && (
-              <div className="ml-auto">
-                <SummaryBar
-                  summary={summary}
-                  errorCount={result.errors.length}
-                  activeFilter={classificationFilter}
-                  onToggleFilter={toggleClassificationFilter}
-                  onShowErrors={() => setPanel({ kind: 'errors' })}
-                />
-              </div>
-            )}
+            <label className="ml-auto flex h-9 cursor-pointer items-center gap-2 rounded bg-accent-400 px-3.5 text-sm font-medium text-slate-950 hover:bg-accent-300 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent-400">
+              <Upload size={16} />
+              Cargar logs
+              <input
+                type="file"
+                accept=".log"
+                multiple
+                onChange={handleFileChange}
+                className="sr-only"
+              />
+            </label>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <input
-              type="search"
-              value={searchText}
-              onChange={(event) => setSearchText(event.target.value)}
-              placeholder="Buscar comando, acción o GM…"
-              className={`${controlClass} min-w-48 flex-1 placeholder:text-slate-500`}
-            />
+
+          {/* Fila 2: filtros */}
+          <div className="flex flex-wrap items-center gap-2">
+            <label
+              className={`${controlClass} flex min-w-48 flex-1 items-center gap-2 text-slate-400 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent-400`}
+            >
+              <Search size={16} className="shrink-0" />
+              <input
+                type="search"
+                aria-label="Buscar"
+                value={searchText}
+                onChange={(event) => setSearchText(event.target.value)}
+                placeholder="Buscar comando, acción o GM…"
+                className="min-w-0 flex-1 bg-transparent text-slate-200 outline-none placeholder:text-slate-500"
+              />
+            </label>
             <DateRangeFilter
               preset={rangePreset}
               fromText={fromText}
@@ -202,6 +204,17 @@ function App() {
               }}
             />
           </div>
+
+          {/* Provisional: en el paso 4 los contadores pasan al bloque "Resumen" */}
+          {result && (
+            <SummaryBar
+              summary={summary}
+              errorCount={result.errors.length}
+              activeFilter={classificationFilter}
+              onToggleFilter={toggleClassificationFilter}
+              onShowErrors={() => setPanel({ kind: 'errors' })}
+            />
+          )}
         </header>
         {notice && <Notice notice={notice} onClose={() => setNotice(null)} />}
         <div className="min-h-0 flex-1 p-4">
