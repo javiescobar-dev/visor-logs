@@ -4,6 +4,7 @@ import type { ClassifiedEntry, Classification } from '../domain/GmProfile'
 import type { LogEntry } from '../domain/LogEntry'
 import { formatTimestamp } from './formatTimestamp'
 import { nextIndex } from './nextIndex'
+import { CLASSIFICATION_BADGES } from './classificationStyles'
 
 const ROW_HEIGHT = 32
 
@@ -19,13 +20,6 @@ const ROW_STYLES: Record<Classification, string> = {
   normal: 'text-slate-300',
   highlight: 'text-amber-200',
   alert: 'text-rose-300 bg-rose-950/40',
-}
-
-const BADGES: Record<Classification, { label: string; className: string }> = {
-  alert: { label: 'alerta', className: 'bg-rose-400/15 text-rose-300' },
-  highlight: { label: 'inusual', className: 'bg-amber-400/15 text-amber-300' },
-  normal: { label: 'normal', className: 'bg-slate-700/40 text-slate-300' },
-  noise: { label: 'ruido', className: 'bg-slate-800/60 text-slate-500' },
 }
 
 interface EntryTableProps {
@@ -98,9 +92,9 @@ export function EntryTable({ entries, selectedEntry, onSelect }: EntryTableProps
                 </div>
                 <div className="w-20 shrink-0">
                   <span
-                    className={`rounded px-2 py-0.5 text-xs ${BADGES[classification].className}`}
+                    className={`rounded px-2 py-0.5 text-xs ${CLASSIFICATION_BADGES[classification].className}`}
                   >
-                    {BADGES[classification].label}
+                    {CLASSIFICATION_BADGES[classification].label}
                   </span>
                 </div>
               </div>
