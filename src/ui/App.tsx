@@ -68,6 +68,11 @@ function App() {
     [classified, searchText, fromText, toText],
   )
   const summary = useMemo(() => summarizeAudit(scopedEntries), [scopedEntries])
+  // La clasificación de la fila seleccionada se deriva (no se guarda): si cambia el perfil, se actualiza sola
+  const selectedClassification = useMemo(
+    () => classified.find((c) => c.entry === selectedEntry)?.classification ?? null,
+    [classified, selectedEntry],
+  )
   const visibleEntries = useMemo(
     () =>
       filterEntries(scopedEntries, {
@@ -251,7 +256,9 @@ function App() {
               Selecciona una fila para ver sus detalles.
             </div>
           )}
-          {panel.kind === 'entry' && <EntryDetails entry={panel.entry} />}
+          {panel.kind === 'entry' && (
+            <EntryDetails entry={panel.entry} classification={selectedClassification} />
+          )}
           {panel.kind === 'errors' && <ParseErrorsList errors={result?.errors ?? []} />}
         </div>
       </aside>
