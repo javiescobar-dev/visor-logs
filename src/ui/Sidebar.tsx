@@ -7,45 +7,63 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 
+const LOCAL_FIRST_TEXT = 'Los logs se leen en tu navegador y no se suben a ningún servidor.'
+
 export function Sidebar() {
   const [collapsed, setCollapsed] = useState(false)
 
   return (
     <aside
-      className={`flex flex-col ${collapsed ? 'w-14' : 'w-56'} shrink-0 overflow-hidden border-r border-slate-800 bg-slate-900 p-4 transition-[width] duration-200`}
+      className={`flex flex-col ${collapsed ? 'w-16' : 'w-60'} shrink-0 overflow-hidden border-r border-slate-800 bg-slate-900 p-3 transition-[width] duration-200`}
     >
+      <div className="flex items-center gap-2.5 px-1 pb-4">
+        <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-7 shrink-0" />
+        {!collapsed && (
+          <h1 className="whitespace-nowrap text-base font-bold text-slate-100">Visor de Logs GM</h1>
+        )}
+      </div>
+
       <button
         onClick={() => setCollapsed((current) => !current)}
         title={collapsed ? 'Expandir menú' : 'Contraer menú'}
-        className="text-slate-400 hover:text-slate-200"
+        className="mb-2 flex h-9 items-center gap-2.5 rounded px-2.5 text-sm text-slate-400 hover:bg-slate-800 hover:text-slate-200"
       >
-        {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+        {collapsed ? (
+          <PanelLeftOpen size={18} className="shrink-0" />
+        ) : (
+          <PanelLeftClose size={18} className="shrink-0" />
+        )}
+        {!collapsed && 'Contraer'}
       </button>
 
-      {!collapsed && <h1 className="mt-4 text-lg font-bold text-slate-100">Visor de Logs</h1>}
-
-      <nav className="mt-6 flex flex-col gap-1 text-sm">
+      <nav className="flex flex-col gap-1 text-sm">
         <span
           title="Auditoría de Logs"
-          className="flex items-center gap-3 rounded bg-slate-800 px-2 py-2"
+          aria-current="page"
+          className="flex h-10 items-center gap-2.5 whitespace-nowrap rounded bg-slate-800 px-2.5 font-medium text-sky-100"
         >
           <ScrollText size={18} className="shrink-0" />
-          {!collapsed && 'Auditoría de Logs'}
+          {!collapsed && 'Auditoría'}
         </span>
         <span
           title="Configuración de Perfiles"
-          className="flex items-center gap-3 px-2 py-2 text-slate-500"
+          className="flex h-10 items-center gap-2.5 whitespace-nowrap rounded px-2.5 text-slate-400"
         >
           <SlidersHorizontal size={18} className="shrink-0" />
-          {!collapsed && 'Configuración de Perfiles'}
+          {!collapsed && 'Perfiles'}
         </span>
       </nav>
+
       <div
-        title="Local-first: los logs se procesan en tu navegador y no salen de tu equipo"
-        className="mt-auto flex items-center gap-2 text-xs text-slate-500"
+        title={`Procesado local. ${LOCAL_FIRST_TEXT}`}
+        className="mt-auto flex gap-2 p-2.5 text-xs leading-snug text-slate-400"
       >
-        <ShieldCheck size={16} className="shrink-0 text-emerald-300/70" />
-        {!collapsed && 'Procesado local'}
+        <ShieldCheck size={16} className="mt-px shrink-0 text-emerald-300/80" />
+        {!collapsed && (
+          <p>
+            <span className="text-slate-300">Procesado local.</span> {LOCAL_FIRST_TEXT}
+          </p>
+        )}
       </div>
     </aside>
   )
