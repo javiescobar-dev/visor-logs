@@ -5,6 +5,9 @@
 @theme {
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  /* Radio de esquina de la clase `rounded`, usada en toda la app */
+  --radius: 0.125rem;
 }
 
 /* Color de acento de la app: un solo sitio para cambiarlo.

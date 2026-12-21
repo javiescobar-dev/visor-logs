@@ -206,7 +206,7 @@ function App() {
         {notice && <Notice notice={notice} onClose={() => setNotice(null)} />}
         <div className="min-h-0 flex-1 p-4">
           {!result ? (
-            <div className="flex h-full flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed border-slate-700 text-slate-500">
+            <div className="flex h-full flex-col items-center justify-center gap-3 rounded border-2 border-dashed border-slate-700 text-slate-500">
               <Upload size={32} />
               <p>Arrastra aquí tus ficheros .log o pulsa «Cargar logs»</p>
               <p className="text-xs text-slate-600">

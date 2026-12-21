@@ -98,7 +98,7 @@ export function EntryTable({ entries, selectedEntry, onSelect }: EntryTableProps
                 </div>
                 <div className="w-20 shrink-0">
                   <span
-                    className={`rounded-full px-2 py-0.5 text-xs ${BADGES[classification].className}`}
+                    className={`rounded px-2 py-0.5 text-xs ${BADGES[classification].className}`}
                   >
                     {BADGES[classification].label}
                   </span>
