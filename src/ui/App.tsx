@@ -62,6 +62,7 @@ function App() {
       filterEntries(classified, {
         classification: null,
         text: searchText,
+        gm: null,
         from: parseFromInput(fromText),
         to: parseToInput(toText),
       }),
@@ -78,6 +79,7 @@ function App() {
       filterEntries(scopedEntries, {
         classification: classificationFilter,
         text: '',
+        gm: null,
         from: null,
         to: null,
       }),

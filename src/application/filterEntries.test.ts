@@ -4,7 +4,7 @@ import { actionEntry, commandEntry } from '../testing/fixtures'
 import { filterEntries, type EntryFilter } from './filterEntries'
 
 describe('filterEntries', () => {
-  const NO_FILTER: EntryFilter = { classification: null, text: '', from: null, to: null }
+  const NO_FILTER: EntryFilter = { classification: null, text: '', gm: null, from: null, to: null }
   const VELKARIS = { name: 'Velkaris', guidFull: null, guidLow: null, account: 1 }
   const entries: ClassifiedEntry[] = [
     { entry: commandEntry('die'), classification: 'alert' },
@@ -40,6 +40,13 @@ describe('filterEntries', () => {
 
   it('finds entries with gm name correctly', () => {
     expect(filterEntries(entries, { ...NO_FILTER, text: 'velkaris' })).toEqual([
+      entries[4],
+      entries[5],
+    ])
+  })
+
+  it('returns only the entries of the selected GM', () => {
+    expect(filterEntries(entries, { ...NO_FILTER, gm: 'Velkaris' })).toEqual([
       entries[4],
       entries[5],
     ])
