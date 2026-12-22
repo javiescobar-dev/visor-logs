@@ -52,6 +52,10 @@ describe('filterEntries', () => {
     ])
   })
 
+  it('matches the full GM name, not a fragment', () => {
+    expect(filterEntries(entries, { ...NO_FILTER, gm: 'Vel' })).toEqual([])
+  })
+
   it('combines text and classification criteria', () => {
     expect(
       filterEntries(entries, { ...NO_FILTER, classification: 'alert', text: 'velkaris' }),
