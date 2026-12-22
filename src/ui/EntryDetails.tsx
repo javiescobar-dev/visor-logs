@@ -1,5 +1,6 @@
 import { ChevronDown } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { goToPositionCommand } from '../domain/goCommand'
 import type { Classification } from '../domain/GmProfile'
 import type { LogEntry, Position, Target } from '../domain/LogEntry'
 import { CLASSIFICATION_BADGES } from './classificationStyles'
@@ -69,6 +70,13 @@ export function EntryDetails({ entry, classification }: EntryDetailsProps) {
                 {formatCoordinates(entry.origin.position)}
               </Field>
             </Fields>
+            <div className="mt-2.5">
+              <CopyButton
+                key={entryKey}
+                text={goToPositionCommand(entry.origin.position)}
+                label="Copiar .go xyz"
+              />
+            </div>
           </ExpandableRow>
           <ExpandableRow label="Objetivo" summary={describeTarget(entry.origin.target)}>
             <TargetFields target={entry.origin.target} />
