@@ -162,7 +162,7 @@ function App() {
       }}
     >
       {/* Izquierda: navegación */}
-      <Sidebar />
+      <Sidebar gmActivity={gmActivity} selectedGm={gmFilter} onGmChange={setGmFilter} />
 
       {/* Centro: barra superior + tabla */}
       <main className="flex min-w-0 flex-1 flex-col">

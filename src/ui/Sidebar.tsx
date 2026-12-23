@@ -6,10 +6,18 @@ import {
   SlidersHorizontal,
 } from 'lucide-react'
 import { useState } from 'react'
+import type { GmActivity } from '../domain/gmActivity'
+import { GmList } from './GmList'
 
 const LOCAL_FIRST_TEXT = 'Los logs se leen en tu navegador y no se suben a ningún servidor.'
 
-export function Sidebar() {
+interface SidebarProps {
+  gmActivity: GmActivity[]
+  selectedGm: string | null
+  onGmChange: (gm: string | null) => void
+}
+
+export function Sidebar({ gmActivity, selectedGm, onGmChange }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(false)
 
   return (
@@ -53,7 +61,9 @@ export function Sidebar() {
           {!collapsed && 'Perfiles'}
         </span>
       </nav>
-
+      {!collapsed && gmActivity.length > 0 && (
+        <GmList activity={gmActivity} selected={selectedGm} onChange={onGmChange} />
+      )}
       <div
         title={`Procesado local. ${LOCAL_FIRST_TEXT}`}
         className="mt-auto flex gap-2 p-2.5 text-xs leading-snug text-slate-400"
