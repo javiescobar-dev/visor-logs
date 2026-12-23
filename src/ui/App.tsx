@@ -17,6 +17,8 @@ import { rangeStart } from '../application/rangeStart'
 import { Notice, type NoticeData } from './Notice'
 import { DateRangeFilter, type RangePreset } from './DateRangeFilter'
 import { controlClass } from './styles'
+import { countByGm } from '../domain/gmActivity'
+import { GmFilter } from './GmFilter'
 
 type DetailsPanel =
   | { kind: 'none' } // nada seleccionado
@@ -42,6 +44,7 @@ function App() {
   const [toText, setToText] = useState('')
   const [notice, setNotice] = useState<NoticeData | null>(null)
   const [rangePreset, setRangePreset] = useState<RangePreset>('30')
+  const [gmFilter, setGmFilter] = useState<string | null>(null)
 
   // valores calculados a partir del estado seleccionado
   const activeProfile = profiles.find((p) => p.id === selectedProfileId) ?? profiles[0]
@@ -57,7 +60,7 @@ function App() {
     () => (result && activeProfile ? applyProfileRules.execute(result.entries, activeProfile) : []),
     [result, activeProfile],
   )
-  const scopedEntries = useMemo(
+  const baseEntries = useMemo(
     () =>
       filterEntries(classified, {
         classification: null,
@@ -67,6 +70,18 @@ function App() {
         to: parseToInput(toText),
       }),
     [classified, searchText, fromText, toText],
+  )
+  const gmActivity = useMemo(() => countByGm(baseEntries), [baseEntries])
+  const scopedEntries = useMemo(
+    () =>
+      filterEntries(baseEntries, {
+        classification: null,
+        text: '',
+        gm: gmFilter,
+        from: null,
+        to: null,
+      }),
+    [baseEntries, gmFilter],
   )
   const summary = useMemo(() => summarizeAudit(scopedEntries), [scopedEntries])
   // La clasificación de la fila seleccionada se deriva (no se guarda): si cambia el perfil, se actualiza sola
@@ -99,6 +114,7 @@ function App() {
       )
       const parsed = parseLogFiles.execute(contents)
       setResult(parsed)
+      setGmFilter(null)
       applyRangePreset(rangePreset === 'custom' ? '30' : rangePreset, parsed.entries)
       setPanel({ kind: 'none' })
       setNotice(
@@ -196,6 +212,7 @@ function App() {
                 className="min-w-0 flex-1 bg-transparent text-slate-200 outline-none placeholder:text-slate-500"
               />
             </label>
+            <GmFilter activity={gmActivity} selected={gmFilter} onChange={setGmFilter} />
             <DateRangeFilter
               preset={rangePreset}
               fromText={fromText}
