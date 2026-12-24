@@ -29,4 +29,19 @@ describe('tokenizeCommand', () => {
       { kind: 'number', text: '7' },
     ])
   })
+
+  it('always treats the first word as the command', () => {
+    expect(tokenizeCommand('Additem 49426')).toEqual([
+      { kind: 'command', text: 'Additem' },
+      { kind: 'number', text: '49426' },
+    ])
+  })
+
+  it('limits the command to three words', () => {
+    expect(tokenizeCommand('npc say hola amigos mios')).toEqual([
+      { kind: 'command', text: 'npc say hola' },
+      { kind: 'text', text: 'amigos' },
+      { kind: 'text', text: 'mios' },
+    ])
+  })
 })

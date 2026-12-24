@@ -5,14 +5,15 @@ export interface CommandToken {
   text: string
 }
 
+const MAX_COMMAND_WORDS = 3
 const COMMAND_WORD = /^[a-z]+$/
 const NUMBER = /^-?\d+(\.\d+)?$/
 const DURATION = /^(\d+[dhms])+$/
 
 export function tokenizeCommand(commandText: string): CommandToken[] {
   const words = commandText.trim().split(/\s+/)
-  const firstArg = words.findIndex((word) => !COMMAND_WORD.test(word))
-  const end = firstArg === -1 ? words.length : firstArg
+  const firstArg = words.findIndex((word, index) => index > 0 && !COMMAND_WORD.test(word))
+  const end = Math.min(firstArg === -1 ? words.length : firstArg, MAX_COMMAND_WORDS)
 
   const command = words.slice(0, end).join(' ')
   const args = words
