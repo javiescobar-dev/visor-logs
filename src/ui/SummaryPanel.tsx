@@ -2,11 +2,14 @@ import { ChevronDown } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import type { AuditSummary } from '../domain/AuditSummary'
 import type { Classification } from '../domain/GmProfile'
+import { ActivityChart } from './ActivityChart'
+import type { DailyActivity } from '../domain/dailyActivity'
 
 interface SummaryPanelProps {
   summary: AuditSummary
   errorCount: number
   activeFilter: Classification | null
+  activity: DailyActivity[]
   onToggleFilter: (classification: Classification) => void
   onClearFilter: () => void
   onShowErrors: () => void
@@ -24,6 +27,7 @@ export function SummaryPanel({
   summary,
   errorCount,
   activeFilter,
+  activity,
   onToggleFilter,
   onClearFilter,
   onShowErrors,
@@ -56,41 +60,44 @@ export function SummaryPanel({
       </button>
 
       {open && (
-        <div id="summary-content" className="grid grid-cols-2 gap-3 px-4 pb-4 lg:grid-cols-4">
-          <KpiCard
-            label="Entradas"
-            value={number(total)}
-            detail={activeFilter === null ? 'en el rango' : 'ver todas'}
-            className="border-slate-800 bg-slate-950/40 text-slate-400"
-            pressed={activeFilter === null}
-            onClick={onClearFilter}
-          />
-          <KpiCard
-            label="Alertas"
-            value={number(byClassification.alert)}
-            detail={`${percentOf(byClassification.alert, total)} del total`}
-            className="border-rose-900/60 bg-rose-950/30 text-rose-300"
-            activeClassName="ring-1 ring-rose-300"
-            pressed={activeFilter === 'alert'}
-            onClick={() => onToggleFilter('alert')}
-          />
-          <KpiCard
-            label="Inusuales"
-            value={number(byClassification.highlight)}
-            detail={`${percentOf(byClassification.highlight, total)} del total`}
-            className="border-amber-900/60 bg-amber-950/30 text-amber-300"
-            activeClassName="ring-1 ring-amber-300"
-            pressed={activeFilter === 'highlight'}
-            onClick={() => onToggleFilter('highlight')}
-          />
-          <KpiCard
-            label="Errores de lectura"
-            value={number(errorCount)}
-            detail={errorCount === 0 ? 'ninguno' : 'ver líneas'}
-            className="border-slate-800 bg-slate-950/40 text-sky-300"
-            disabled={errorCount === 0}
-            onClick={onShowErrors}
-          />
+        <div id="summary-content" className="px-4 pb-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <KpiCard
+              label="Entradas"
+              value={number(total)}
+              detail={activeFilter === null ? 'en el rango' : 'ver todas'}
+              className="border-slate-800 bg-slate-950/40 text-slate-400"
+              pressed={activeFilter === null}
+              onClick={onClearFilter}
+            />
+            <KpiCard
+              label="Alertas"
+              value={number(byClassification.alert)}
+              detail={`${percentOf(byClassification.alert, total)} del total`}
+              className="border-rose-900/60 bg-rose-950/30 text-rose-300"
+              activeClassName="ring-1 ring-rose-300"
+              pressed={activeFilter === 'alert'}
+              onClick={() => onToggleFilter('alert')}
+            />
+            <KpiCard
+              label="Inusuales"
+              value={number(byClassification.highlight)}
+              detail={`${percentOf(byClassification.highlight, total)} del total`}
+              className="border-amber-900/60 bg-amber-950/30 text-amber-300"
+              activeClassName="ring-1 ring-amber-300"
+              pressed={activeFilter === 'highlight'}
+              onClick={() => onToggleFilter('highlight')}
+            />
+            <KpiCard
+              label="Errores de lectura"
+              value={number(errorCount)}
+              detail={errorCount === 0 ? 'ninguno' : 'ver líneas'}
+              className="border-slate-800 bg-slate-950/40 text-sky-300"
+              disabled={errorCount === 0}
+              onClick={onShowErrors}
+            />
+          </div>
+          <ActivityChart activity={activity} />
         </div>
       )}
     </section>

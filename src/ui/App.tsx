@@ -19,6 +19,7 @@ import { DateRangeFilter, type RangePreset } from './DateRangeFilter'
 import { controlClass } from './styles'
 import { countByGm } from '../domain/gmActivity'
 import { GmFilter } from './GmFilter'
+import { countByDay } from '../domain/dailyActivity'
 
 type DetailsPanel =
   | { kind: 'none' } // nada seleccionado
@@ -100,6 +101,7 @@ function App() {
       }),
     [scopedEntries, classificationFilter],
   )
+  const dailyActivity = useMemo(() => countByDay(scopedEntries), [scopedEntries])
 
   async function loadFiles(files: File[]) {
     const logFiles = files.filter((file) => file.name.toLowerCase().endsWith('.log'))
@@ -235,6 +237,7 @@ function App() {
             summary={summary}
             errorCount={result.errors.length}
             activeFilter={classificationFilter}
+            activity={dailyActivity}
             onToggleFilter={toggleClassificationFilter}
             onClearFilter={() => setClassificationFilter(null)}
             onShowErrors={() => setPanel({ kind: 'errors' })}
