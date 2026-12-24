@@ -20,4 +20,18 @@ describe('countByDay', () => {
       { day: '2025-01-02', total: 1, alerts: 0 },
     ])
   })
+  it('fills the days without activity with zeros', () => {
+    const entries = [entryAt('2025-01-01T10:00:00Z'), entryAt('2025-01-04T10:00:00Z')]
+
+    expect(countByDay(entries)).toEqual([
+      { day: '2025-01-01', total: 1, alerts: 0 },
+      { day: '2025-01-02', total: 0, alerts: 0 },
+      { day: '2025-01-03', total: 0, alerts: 0 },
+      { day: '2025-01-04', total: 1, alerts: 0 },
+    ])
+  })
+
+  it('returns an empty list when there are no entries', () => {
+    expect(countByDay([])).toEqual([])
+  })
 })
