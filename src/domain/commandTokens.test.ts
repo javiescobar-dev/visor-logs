@@ -12,4 +12,21 @@ describe('tokenizeCommand', () => {
       { kind: 'number', text: '100014' },
     ])
   })
+
+  it('returns one token per argument', () => {
+    expect(tokenizeCommand('additem 49426 -5')).toEqual([
+      { kind: 'command', text: 'additem' },
+      { kind: 'number', text: '49426' },
+      { kind: 'number', text: '-5' },
+    ])
+  })
+
+  it('classifies each argument as number, duration or text', () => {
+    expect(tokenizeCommand('ban account Kaelor 1d12h 7')).toEqual([
+      { kind: 'command', text: 'ban account' },
+      { kind: 'text', text: 'Kaelor' },
+      { kind: 'duration', text: '1d12h' },
+      { kind: 'number', text: '7' },
+    ])
+  })
 })

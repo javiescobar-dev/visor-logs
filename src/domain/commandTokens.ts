@@ -6,6 +6,8 @@ export interface CommandToken {
 }
 
 const COMMAND_WORD = /^[a-z]+$/
+const NUMBER = /^-?\d+(\.\d+)?$/
+const DURATION = /^(\d+[dhms])+$/
 
 export function tokenizeCommand(commandText: string): CommandToken[] {
   const words = commandText.trim().split(/\s+/)
@@ -13,10 +15,14 @@ export function tokenizeCommand(commandText: string): CommandToken[] {
   const end = firstArg === -1 ? words.length : firstArg
 
   const command = words.slice(0, end).join(' ')
-  const args = words.slice(end).join(' ')
-  if (args.length === 0) return [{ kind: 'command', text: command }]
-  return [
-    { kind: 'command', text: command },
-    { kind: 'number', text: args },
-  ]
+  const args = words
+    .slice(end)
+    .map((word): CommandToken => ({ kind: argumentKind(word), text: word }))
+  return [{ kind: 'command', text: command }, ...args]
+}
+
+function argumentKind(word: string): TokenKind {
+  if (NUMBER.test(word)) return 'number'
+  if (DURATION.test(word)) return 'duration'
+  return 'text'
 }
