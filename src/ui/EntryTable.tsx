@@ -5,6 +5,7 @@ import type { LogEntry } from '../domain/LogEntry'
 import { formatTimestamp } from './formatTimestamp'
 import { nextIndex } from './nextIndex'
 import { CLASSIFICATION_BADGES } from './classificationStyles'
+import { CommandText } from './CommandText'
 
 const ROW_HEIGHT = 32
 
@@ -87,8 +88,14 @@ export function EntryTable({ entries, selectedEntry, onSelect }: EntryTableProps
                   {formatTimestamp(entry.timestamp)}
                 </div>
                 <div className="w-32 shrink-0 truncate">{entry.gm.name}</div>
-                <div className="min-w-0 flex-1 truncate">
-                  {entry.kind === 'command' ? entry.commandText : entry.actionText}
+                <div
+                  className={`min-w-0 flex-1 truncate ${classification === 'noise' ? 'opacity-50' : ''}`}
+                >
+                  {entry.kind === 'command' ? (
+                    <CommandText commandText={`.${entry.commandText}`} />
+                  ) : (
+                    entry.actionText
+                  )}
                 </div>
                 <div className="w-20 shrink-0">
                   <span
