@@ -2,20 +2,16 @@ import { describe, it, expect } from 'vitest'
 import { commandEntry } from '../testing/fixtures'
 import { gmContext } from './gmContext'
 
-function by(name: string, commandText: string, lineNumber: number) {
-  return commandEntry(commandText, {
-    gm: { name, guidFull: null, guidLow: null, account: 0 },
-    lineNumber,
-  })
+function by(account: number, name: string, commandText: string) {
+  return commandEntry(commandText, { gm: { name, guidFull: null, guidLow: null, account } })
 }
 
 describe('gmContext', () => {
-  let lineNumber = 1
-  const first = by('Velkaris', 'appear', lineNumber++)
-  const second = by('Velkaris', 'npc add 1', lineNumber++)
-  const other = by('Mirael', 'ticket list', 1)
-  const third = by('Velkaris', 'npc delete', lineNumber++)
-  const fourth = by('Velkaris', 'gm off', lineNumber)
+  const first = by(1, 'Velkaris', 'appear')
+  const second = by(1, 'Velkbank', 'npc add 1') // otro personaje de la misma cuenta
+  const other = by(2, 'Mirael', 'ticket list')
+  const third = by(1, 'Velkaris', 'npc delete')
+  const fourth = by(1, 'Velkaris', 'gm off')
   const entries = [first, second, other, third, fourth]
 
   it('returns the surrounding entries of the same GM', () => {
