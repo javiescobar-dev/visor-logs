@@ -12,7 +12,7 @@ import { filterEntries } from '../application/filterEntries'
 import { SummaryPanel } from './SummaryPanel'
 import { ParseErrorsList } from './ParseErrorsList'
 import { parseFromInput, parseToInput, toDateInputValue } from './parseDateInput'
-import { MousePointerClick, Search, Upload } from 'lucide-react'
+import { MousePointerClick, Search, Upload, X } from 'lucide-react'
 import { rangeStart } from '../application/rangeStart'
 import { Notice, type NoticeData } from './Notice'
 import { DateRangeFilter, type RangePreset } from './DateRangeFilter'
@@ -164,7 +164,7 @@ function App() {
 
   return (
     <div
-      className="relative flex h-screen bg-slate-950 text-slate-200"
+      className="relative flex h-dvh bg-slate-950 text-slate-200"
       onDragEnter={() => setIsDragging(true)}
       onDragOver={(event) => event.preventDefault()}
       onDrop={(event) => {
@@ -277,10 +277,20 @@ function App() {
       </main>
 
       {/* Derecha: detalles */}
-      <aside className="flex w-96 shrink-0 flex-col border-l border-slate-800 bg-slate-900">
-        <h2 className="shrink-0 border-b border-slate-800 p-4 text-sm font-semibold text-slate-400">
-          {PANEL_TITLES[panel.kind]}
-        </h2>
+      {/* Derecha: columna fija en pantallas anchas (xl); en el resto se abre por encima de la tabla */}
+      <aside
+        className={`${panel.kind === 'none' ? 'hidden' : 'flex'} fixed inset-y-0 right-0 z-10 w-full shrink-0 flex-col border-l border-slate-800 bg-slate-900 shadow-2xl sm:w-96 xl:static xl:flex xl:shadow-none`}
+      >
+        <div className="flex shrink-0 items-center border-b border-slate-800 p-4">
+          <h2 className="text-sm font-semibold text-slate-400">{PANEL_TITLES[panel.kind]}</h2>
+          <button
+            onClick={() => setPanel({ kind: 'none' })}
+            aria-label="Cerrar panel"
+            className="-my-2 -mr-2 ml-auto flex size-9 items-center justify-center rounded text-slate-400 hover:bg-slate-800 hover:text-slate-200 xl:hidden"
+          >
+            <X size={18} />
+          </button>
+        </div>
         <div className="min-h-0 flex-1 overflow-auto p-4">
           {panel.kind === 'none' && (
             <div className="mt-12 flex flex-col items-center gap-2 text-center text-sm text-slate-500">
@@ -301,7 +311,7 @@ function App() {
       </aside>
       {isDragging && (
         <div
-          className="absolute inset-0 z-10 flex items-center justify-center border-4 border-dashed border-sky-300/60 bg-slate-900/80 text-lg text-sky-200"
+          className="absolute inset-0 z-20 flex items-center justify-center border-4 border-dashed border-sky-300/60 bg-slate-900/80 text-lg text-sky-200"
           onDragLeave={() => setIsDragging(false)}
         >
           Suelta aquí los ficheros .log
