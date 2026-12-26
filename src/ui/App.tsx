@@ -12,7 +12,7 @@ import { filterEntries } from '../application/filterEntries'
 import { SummaryPanel } from './SummaryPanel'
 import { ParseErrorsList } from './ParseErrorsList'
 import { parseFromInput, parseToInput, toDateInputValue } from './parseDateInput'
-import { MousePointerClick, Search, Upload, X } from 'lucide-react'
+import { Menu, MousePointerClick, Search, Upload, X } from 'lucide-react'
 import { rangeStart } from '../application/rangeStart'
 import { Notice, type NoticeData } from './Notice'
 import { DateRangeFilter, type RangePreset } from './DateRangeFilter'
@@ -44,6 +44,7 @@ function App() {
   const [classificationFilter, setClassificationFilter] = useState<Classification | null>(null)
   const [searchText, setSearchText] = useState('')
   const [isDragging, setIsDragging] = useState(false)
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [fromText, setFromText] = useState('')
   const [toText, setToText] = useState('')
   const [notice, setNotice] = useState<NoticeData | null>(null)
@@ -174,18 +175,38 @@ function App() {
       }}
     >
       {/* Izquierda: navegación */}
-      <Sidebar gmActivity={gmActivity} selectedGm={gmFilter} onGmChange={setGmFilter} />
+      <Sidebar
+        open={isMenuOpen}
+        onClose={() => setIsMenuOpen(false)}
+        gmActivity={gmActivity}
+        selectedGm={gmFilter}
+        onGmChange={setGmFilter}
+      />
+      {/* Fondo oscurecido: tocar fuera del menú lo cierra */}
+      {isMenuOpen && (
+        <div
+          className="fixed inset-0 z-10 bg-slate-950/70 lg:hidden"
+          onClick={() => setIsMenuOpen(false)}
+        />
+      )}
 
       {/* Centro: barra superior + tabla */}
-      <main className="flex min-w-0 flex-1 flex-col">
-        <header className="flex flex-col gap-3 border-b border-slate-800 px-6 py-4">
+      <main className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+        <header className="flex flex-col gap-3 border-b border-slate-800 px-4 py-4 sm:px-6">
           {/* Fila 1: qué estoy mirando (título + perfil) y la acción principal */}
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+            <button
+              onClick={() => setIsMenuOpen(true)}
+              aria-label="Abrir menú"
+              className="-ml-2 flex size-9 items-center justify-center rounded text-slate-400 hover:bg-slate-800 hover:text-slate-200 lg:hidden"
+            >
+              <Menu size={20} />
+            </button>
             <h2 className="text-xl font-semibold text-slate-100">Auditoría</h2>
-            <label className="flex items-center gap-2 text-sm text-slate-400">
+            <label className="order-last flex w-full items-center gap-2 text-sm text-slate-400 sm:order-none sm:w-auto">
               Perfil
               <select
-                className={controlClass}
+                className={`${controlClass} min-w-0 flex-1`}
                 value={activeProfile?.id ?? ''}
                 onChange={(event) => setSelectedProfileId(event.target.value)}
               >
@@ -212,7 +233,7 @@ function App() {
           {/* Fila 2: filtros */}
           <div className="flex flex-wrap items-center gap-2">
             <label
-              className={`${controlClass} flex min-w-48 flex-1 items-center gap-2 text-slate-400 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent-400`}
+              className={`${controlClass} flex w-full items-center sm:w-auto sm:min-w-48 sm:flex-1 gap-2 text-slate-400 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent-400`}
             >
               <Search size={16} className="shrink-0" />
               <input
@@ -253,7 +274,7 @@ function App() {
             onShowErrors={() => setPanel({ kind: 'errors' })}
           />
         )}
-        <div className="min-h-0 flex-1 p-4">
+        <div className="min-h-64 flex-1 p-4">
           {!result ? (
             <div className="flex h-full flex-col items-center justify-center gap-3 rounded border-2 border-dashed border-slate-700 text-slate-500">
               <Upload size={32} />

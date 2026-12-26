@@ -1,14 +1,13 @@
-import { useRef, type KeyboardEvent } from 'react'
+import { useEffect, useRef, type KeyboardEvent } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import type { ClassifiedEntry, Classification } from '../domain/GmProfile'
 import type { LogEntry } from '../domain/LogEntry'
-import { GmAvatar } from './GmAvatar'
-import { formatTimestamp } from './formatTimestamp'
+import { CompactRow, WideRow } from './EntryRow'
 import { nextIndex } from './nextIndex'
-import { CLASSIFICATION_BADGES } from './classificationStyles'
-import { CommandText } from './CommandText'
+import { useMediaQuery } from './useMediaQuery'
 
 const ROW_HEIGHT = 32
+const COMPACT_ROW_HEIGHT = 60 // dos líneas por entrada, en móvil
 
 const KEY_DELTAS: Record<string, number> = {
   ArrowDown: 1,
@@ -32,13 +31,18 @@ interface EntryTableProps {
 
 export function EntryTable({ entries, selectedEntry, onSelect }: EntryTableProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
+  const isCompact = useMediaQuery('(width < 48rem)') // mismo límite que la clase md:
+  const rowHeight = isCompact ? COMPACT_ROW_HEIGHT : ROW_HEIGHT
   // eslint-disable-next-line react-hooks/incompatible-library -- limitación conocida de TanStack Virtual; la virtualización ya es la optimización
   const virtualizer = useVirtualizer({
     count: entries.length,
     getScrollElement: () => scrollRef.current,
-    estimateSize: () => ROW_HEIGHT,
+    estimateSize: () => rowHeight,
     overscan: 10,
   })
+
+  // El virtualizador recuerda las alturas: al cambiar de formato hay que pedirle que las recalcule
+  useEffect(() => virtualizer.measure(), [virtualizer, rowHeight])
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const delta = KEY_DELTAS[event.key]
@@ -56,7 +60,7 @@ export function EntryTable({ entries, selectedEntry, onSelect }: EntryTableProps
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex shrink-0 gap-4 border-b border-slate-800 px-5 pl-3 py-2 text-xs uppercase text-slate-500">
+      <div className="hidden shrink-0 gap-4 border-b border-slate-800 px-5 pl-3 py-2 text-xs uppercase text-slate-500 md:flex">
         <div className="w-44 shrink-0">Fecha</div>
         <div className="w-40 shrink-0">GM</div>
         <div className="min-w-0 flex-1">Comando / Acción</div>
@@ -78,40 +82,14 @@ export function EntryTable({ entries, selectedEntry, onSelect }: EntryTableProps
               <div
                 key={`${entry.source}:${entry.lineNumber}`}
                 onClick={() => onSelect(entry)}
-                className={`absolute left-0 flex w-full cursor-pointer items-center gap-4 px-3 text-sm ${ROW_STYLES[classification]} ${
+                className={`absolute left-0 flex w-full cursor-pointer items-center gap-3 px-3 text-sm md:gap-4 ${ROW_STYLES[classification]} ${
                   entry === selectedEntry
                     ? 'ring-2 ring-inset ring-accent-300'
                     : 'hover:bg-slate-900'
                 }`}
-                style={{ height: ROW_HEIGHT, transform: `translateY(${item.start}px)` }}
+                style={{ height: rowHeight, transform: `translateY(${item.start}px)` }}
               >
-                <div className="w-44 shrink-0 font-mono text-xs text-slate-400">
-                  {formatTimestamp(entry.timestamp)}
-                </div>
-                <div className="flex w-40 shrink-0 items-center gap-2">
-                  <GmAvatar
-                    name={entry.gm.name}
-                    account={entry.gm.account}
-                    className={`size-5 text-xs ${classification === 'noise' ? 'opacity-50' : ''}`}
-                  />
-                  <span className="min-w-0 truncate">{entry.gm.name}</span>
-                </div>
-                <div
-                  className={`min-w-0 flex-1 truncate ${classification === 'noise' ? 'opacity-50' : ''}`}
-                >
-                  {entry.kind === 'command' ? (
-                    <CommandText commandText={`.${entry.commandText}`} />
-                  ) : (
-                    entry.actionText
-                  )}
-                </div>
-                <div className="w-20 shrink-0">
-                  <span
-                    className={`rounded px-2 py-0.5 text-xs ${CLASSIFICATION_BADGES[classification].className}`}
-                  >
-                    {CLASSIFICATION_BADGES[classification].label}
-                  </span>
-                </div>
+                {isCompact ? <CompactRow row={row} /> : <WideRow row={row} />}
               </div>
             )
           })}

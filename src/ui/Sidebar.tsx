@@ -4,6 +4,7 @@ import {
   ScrollText,
   ShieldCheck,
   SlidersHorizontal,
+  X,
 } from 'lucide-react'
 import { useState } from 'react'
 import type { AccountActivity } from '../domain/gmActivity'
@@ -13,29 +14,39 @@ import type { GmSelection } from './gmSelection'
 const LOCAL_FIRST_TEXT = 'Los logs se leen en tu navegador y no se suben a ningún servidor.'
 
 interface SidebarProps {
+  open: boolean // solo en pantallas estrechas, donde el menú se abre por encima
+  onClose: () => void
   gmActivity: AccountActivity[]
   selectedGm: GmSelection | null
   onGmChange: (selection: GmSelection | null) => void
 }
 
-export function Sidebar({ gmActivity, selectedGm, onGmChange }: SidebarProps) {
-  const [collapsed, setCollapsed] = useState(false)
+export function Sidebar({ open, onClose, gmActivity, selectedGm, onGmChange }: SidebarProps) {
+  const [collapsedByUser, setCollapsed] = useState(false)
+  const collapsed = collapsedByUser && !open // abierto por encima, siempre se ve completo
 
   return (
     <aside
-      className={`flex flex-col ${collapsed ? 'w-16' : 'w-60'} shrink-0 overflow-hidden border-r border-slate-800 bg-slate-900 p-3 transition-[width] duration-200`}
+      className={`${open ? 'flex' : 'hidden'} fixed inset-y-0 left-0 z-20 w-72 flex-col lg:static lg:flex ${collapsed ? 'lg:w-16' : 'lg:w-60'} shrink-0 overflow-hidden border-r border-slate-800 bg-slate-900 p-3 transition-[width] duration-200`}
     >
       <div className="flex items-center gap-2.5 px-1 pb-4">
         <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-7 shrink-0" />
         {!collapsed && (
           <h1 className="whitespace-nowrap text-base font-bold text-slate-100">Visor de Logs GM</h1>
         )}
+        <button
+          onClick={onClose}
+          aria-label="Cerrar menú"
+          className="ml-auto flex size-9 items-center justify-center rounded text-slate-400 hover:bg-slate-800 hover:text-slate-200 lg:hidden"
+        >
+          <X size={18} />
+        </button>
       </div>
 
       <button
         onClick={() => setCollapsed((current) => !current)}
         title={collapsed ? 'Expandir menú' : 'Contraer menú'}
-        className="mb-2 flex h-9 items-center gap-2.5 rounded px-2.5 text-sm text-slate-400 hover:bg-slate-800 hover:text-slate-200"
+        className="mb-2 hidden h-9 items-center gap-2.5 rounded px-2.5 text-sm text-slate-400 hover:bg-slate-800 hover:text-slate-200 lg:flex"
       >
         {collapsed ? (
           <PanelLeftOpen size={18} className="shrink-0" />

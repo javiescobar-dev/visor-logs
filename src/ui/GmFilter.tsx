@@ -21,7 +21,7 @@ export function GmFilter({ activity, selected, onChange }: GmFilterProps) {
       aria-label="Game Master"
       value={selected?.account ?? ''}
       onChange={(event) => handleChange(event.target.value)}
-      className={`${controlClass} max-w-64`}
+      className={`${controlClass} min-w-0 flex-1 sm:max-w-64 sm:flex-none`}
     >
       <option value="">Todos los GMs</option>
       {isMissing && <option value={selected.account}>Cuenta {selected.account} (0)</option>}

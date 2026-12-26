@@ -15,6 +15,9 @@ interface SummaryPanelProps {
   onShowErrors: () => void
 }
 
+// Con poco sitio empieza plegado, para que se vea la tabla
+const ROOMY_SCREEN = '(width >= 48rem) and (height >= 40rem)'
+
 const number = (value: number) => value.toLocaleString('es-ES')
 
 // Porcentaje con un decimal como mucho: 0,3 %, 12 %
@@ -32,11 +35,11 @@ export function SummaryPanel({
   onClearFilter,
   onShowErrors,
 }: SummaryPanelProps) {
-  const [open, setOpen] = useState(true)
+  const [open, setOpen] = useState(() => window.matchMedia(ROOMY_SCREEN).matches)
   const { total, byClassification } = summary
 
   return (
-    <section className="mx-4 mt-4 rounded border border-slate-800 bg-slate-900">
+    <section className="mx-4 mt-4 shrink-0 rounded border border-slate-800 bg-slate-900">
       <button
         onClick={() => setOpen((current) => !current)}
         aria-expanded={open}
@@ -50,7 +53,7 @@ export function SummaryPanel({
         Resumen
         {/* Plegado: los contadores en una sola línea */}
         {!open && (
-          <span className="flex flex-wrap gap-4 font-normal">
+          <span className="flex flex-wrap gap-x-4 font-normal">
             <span className="text-slate-400">{number(total)} entradas</span>
             <span className="text-rose-300">{number(byClassification.alert)} alertas</span>
             <span className="text-amber-300">{number(byClassification.highlight)} inusuales</span>
