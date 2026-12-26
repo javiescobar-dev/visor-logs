@@ -4,7 +4,14 @@ import { actionEntry, commandEntry } from '../testing/fixtures'
 import { filterEntries, type EntryFilter } from './filterEntries'
 
 describe('filterEntries', () => {
-  const NO_FILTER: EntryFilter = { classification: null, text: '', gm: null, from: null, to: null }
+  const NO_FILTER: EntryFilter = {
+    classification: null,
+    text: '',
+    account: null,
+    character: null,
+    from: null,
+    to: null,
+  }
   const VELKARIS = { name: 'Velkaris', guidFull: null, guidLow: null, account: 1 }
   const entries: ClassifiedEntry[] = [
     { entry: commandEntry('die'), classification: 'alert' },
@@ -46,20 +53,43 @@ describe('filterEntries', () => {
   })
 
   it('returns only the entries of the selected GM', () => {
-    expect(filterEntries(entries, { ...NO_FILTER, gm: 'Velkaris' })).toEqual([
+    expect(filterEntries(entries, { ...NO_FILTER, character: 'Velkaris' })).toEqual([
       entries[4],
       entries[5],
     ])
   })
 
   it('matches the full GM name, not a fragment', () => {
-    expect(filterEntries(entries, { ...NO_FILTER, gm: 'Vel' })).toEqual([])
+    expect(filterEntries(entries, { ...NO_FILTER, character: 'Vel' })).toEqual([])
   })
 
   it('combines text and classification criteria', () => {
     expect(
       filterEntries(entries, { ...NO_FILTER, classification: 'alert', text: 'velkaris' }),
     ).toEqual([entries[4]])
+  })
+
+  describe('account', () => {
+    const as = (name: string, account: number): ClassifiedEntry => ({
+      entry: commandEntry('die', { gm: { name, guidFull: null, guidLow: null, account } }),
+      classification: 'normal',
+    })
+    const main = as('Velkaris', 1)
+    const alt = as('Velkbank', 1)
+    const namesake = as('Velkaris', 2) // mismo nombre, otra cuenta
+
+    it('returns every character of the selected account', () => {
+      expect(filterEntries([main, alt, namesake], { ...NO_FILTER, account: 1 })).toEqual([
+        main,
+        alt,
+      ])
+    })
+
+    it('combines account and character', () => {
+      expect(
+        filterEntries([main, alt, namesake], { ...NO_FILTER, account: 1, character: 'Velkaris' }),
+      ).toEqual([main])
+    })
   })
 
   describe('date range', () => {

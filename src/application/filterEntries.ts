@@ -3,7 +3,8 @@ import type { Classification, ClassifiedEntry } from '../domain/GmProfile'
 export interface EntryFilter {
   classification: Classification | null // null = sin filtrar por clasificación
   text: string // '' = sin filtro
-  gm: string | null // null = todos los GMs
+  account: number | null // null = todas las cuentas
+  character: string | null // null = todos los personajes
   from: Date | null // null = sin limite
   to: Date | null
 }
@@ -14,7 +15,8 @@ export function filterEntries(entries: ClassifiedEntry[], filter: EntryFilter): 
       matchesClassification(c, filter) &&
       matchesText(c, filter) &&
       matchesDateRange(c, filter) &&
-      matchesGm(c, filter),
+      matchesCharacter(c, filter) &&
+      matchesAccount(c, filter),
   )
 }
 
@@ -36,6 +38,10 @@ function matchesDateRange(c: ClassifiedEntry, filter: EntryFilter): boolean {
   return true
 }
 
-function matchesGm(c: ClassifiedEntry, filter: EntryFilter): boolean {
-  return filter.gm === null || c.entry.gm.name === filter.gm
+function matchesCharacter(c: ClassifiedEntry, filter: EntryFilter): boolean {
+  return filter.character === null || c.entry.gm.name === filter.character
+}
+
+function matchesAccount(c: ClassifiedEntry, filter: EntryFilter): boolean {
+  return filter.account === null || c.entry.gm.account === filter.account
 }
