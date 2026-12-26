@@ -17,8 +17,9 @@ import { rangeStart } from '../application/rangeStart'
 import { Notice, type NoticeData } from './Notice'
 import { DateRangeFilter, type RangePreset } from './DateRangeFilter'
 import { controlClass } from './styles'
-import { countByGm } from '../domain/gmActivity'
+import { countByAccount } from '../domain/gmActivity'
 import { GmFilter } from './GmFilter'
+import type { GmSelection } from './gmSelection'
 import { countByDay } from '../domain/dailyActivity'
 import { gmContext } from '../domain/gmContext'
 
@@ -47,7 +48,7 @@ function App() {
   const [toText, setToText] = useState('')
   const [notice, setNotice] = useState<NoticeData | null>(null)
   const [rangePreset, setRangePreset] = useState<RangePreset>('30')
-  const [gmFilter, setGmFilter] = useState<string | null>(null)
+  const [gmFilter, setGmFilter] = useState<GmSelection | null>(null)
 
   // valores calculados a partir del estado seleccionado
   const activeProfile = profiles.find((p) => p.id === selectedProfileId) ?? profiles[0]
@@ -75,14 +76,14 @@ function App() {
       }),
     [classified, searchText, fromText, toText],
   )
-  const gmActivity = useMemo(() => countByGm(baseEntries), [baseEntries])
+  const gmActivity = useMemo(() => countByAccount(baseEntries), [baseEntries])
   const scopedEntries = useMemo(
     () =>
       filterEntries(baseEntries, {
         classification: null,
         text: '',
-        account: null,
-        character: gmFilter,
+        account: gmFilter?.account ?? null,
+        character: gmFilter?.character ?? null,
         from: null,
         to: null,
       }),
