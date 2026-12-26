@@ -196,7 +196,7 @@ function App() {
                 ))}
               </select>
             </label>
-            <label className="ml-auto flex h-9 cursor-pointer items-center gap-2 rounded bg-accent-400 px-3.5 text-sm font-medium text-slate-950 hover:bg-accent-300 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent-400">
+            <label className="ml-auto flex h-9 cursor-pointer items-center gap-2 rounded border border-accent-400/30 bg-accent-400/15 px-3.5 text-sm font-medium text-accent-200 hover:bg-accent-400/25 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent-400">
               <Upload size={16} />
               Cargar logs
               <input
