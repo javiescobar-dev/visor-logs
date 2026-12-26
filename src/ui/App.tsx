@@ -297,17 +297,16 @@ function App() {
         </div>
       </main>
 
-      {/* Derecha: detalles */}
-      {/* Derecha: columna fija en pantallas anchas (xl); en el resto se abre por encima de la tabla */}
+      {/* Derecha: columna fija en pantallas anchas (wide, en index.css); en el resto se abre por encima de la tabla */}
       <aside
-        className={`${panel.kind === 'none' ? 'hidden' : 'flex'} fixed inset-y-0 right-0 z-10 w-full shrink-0 flex-col border-l border-slate-800 bg-slate-900 shadow-2xl sm:w-96 xl:static xl:flex xl:shadow-none`}
+        className={`${panel.kind === 'none' ? 'hidden' : 'flex'} fixed inset-y-0 right-0 z-10 w-full shrink-0 flex-col border-l border-slate-800 bg-slate-900 shadow-2xl sm:w-96 wide:static wide:flex wide:shadow-none`}
       >
         <div className="flex shrink-0 items-center border-b border-slate-800 p-4">
           <h2 className="text-sm font-semibold text-slate-400">{PANEL_TITLES[panel.kind]}</h2>
           <button
             onClick={() => setPanel({ kind: 'none' })}
             aria-label="Cerrar panel"
-            className="-my-2 -mr-2 ml-auto flex size-9 items-center justify-center rounded text-slate-400 hover:bg-slate-800 hover:text-slate-200 xl:hidden"
+            className="-my-2 -mr-2 ml-auto flex size-9 items-center justify-center rounded text-slate-400 hover:bg-slate-800 hover:text-slate-200 wide:hidden"
           >
             <X size={18} />
           </button>
