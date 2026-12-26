@@ -1,16 +1,8 @@
 import type { AccountActivity, CharacterActivity } from '../domain/gmActivity'
+import { GmAvatar } from './GmAvatar'
 import type { GmSelection } from './gmSelection'
 
 const MAX_CHARACTERS = 10
-
-// Sin rosa ni ámbar: esos colores ya significan "alerta" e "inusual"
-const AVATAR_STYLES = [
-  'bg-violet-400/20 text-violet-200',
-  'bg-cyan-400/20 text-cyan-200',
-  'bg-emerald-400/20 text-emerald-200',
-  'bg-blue-400/20 text-blue-200',
-  'bg-fuchsia-400/20 text-fuchsia-200',
-]
 
 interface GmListProps {
   activity: AccountActivity[]
@@ -71,11 +63,7 @@ function AccountItem({ gm, selected, collapsed, onChange }: AccountItemProps) {
           selected ? 'bg-slate-800' : 'hover:bg-slate-800/60'
         }`}
       >
-        <span
-          className={`flex size-7 shrink-0 items-center justify-center rounded text-xs font-semibold ${AVATAR_STYLES[account % AVATAR_STYLES.length]}`}
-        >
-          {mainName.charAt(0).toUpperCase()}
-        </span>
+        <GmAvatar name={mainName} account={account} className="size-7 text-xs" />
         {!collapsed && (
           <span className="min-w-0 flex-1">
             <span className="flex items-baseline gap-2">

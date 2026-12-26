@@ -5,6 +5,7 @@ import type { Classification } from '../domain/GmProfile'
 import type { LogEntry, Position, Target } from '../domain/LogEntry'
 import { CLASSIFICATION_BADGES } from './classificationStyles'
 import { CopyButton } from './CopyButton'
+import { GmAvatar } from './GmAvatar'
 import { formatTimestamp } from './formatTimestamp'
 import { CommandText } from './CommandText'
 
@@ -22,9 +23,7 @@ export function EntryDetails({ entry, classification, context, onSelect }: Entry
     <div className="flex flex-col gap-3.5 text-sm">
       {/* Quién: GM, cuenta y clasificación */}
       <div className="flex items-center gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded bg-slate-800 font-semibold text-sky-200">
-          {entry.gm.name.charAt(0).toUpperCase()}
-        </span>
+        <GmAvatar name={entry.gm.name} account={entry.gm.account} className="size-9 text-base" />
         <div className="min-w-0">
           <p className="truncate font-semibold text-slate-100">{entry.gm.name}</p>
           <p className="text-xs text-slate-400">

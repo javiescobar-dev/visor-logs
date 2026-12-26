@@ -2,6 +2,7 @@ import { useRef, type KeyboardEvent } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import type { ClassifiedEntry, Classification } from '../domain/GmProfile'
 import type { LogEntry } from '../domain/LogEntry'
+import { GmAvatar } from './GmAvatar'
 import { formatTimestamp } from './formatTimestamp'
 import { nextIndex } from './nextIndex'
 import { CLASSIFICATION_BADGES } from './classificationStyles'
@@ -57,7 +58,7 @@ export function EntryTable({ entries, selectedEntry, onSelect }: EntryTableProps
     <div className="flex h-full flex-col">
       <div className="flex shrink-0 gap-4 border-b border-slate-800 px-5 pl-3 py-2 text-xs uppercase text-slate-500">
         <div className="w-44 shrink-0">Fecha</div>
-        <div className="w-32 shrink-0">GM</div>
+        <div className="w-40 shrink-0">GM</div>
         <div className="min-w-0 flex-1">Comando / Acción</div>
         <div className="w-20 shrink-0">Resultado</div>
       </div>
@@ -87,7 +88,14 @@ export function EntryTable({ entries, selectedEntry, onSelect }: EntryTableProps
                 <div className="w-44 shrink-0 font-mono text-xs text-slate-400">
                   {formatTimestamp(entry.timestamp)}
                 </div>
-                <div className="w-32 shrink-0 truncate">{entry.gm.name}</div>
+                <div className="flex w-40 shrink-0 items-center gap-2">
+                  <GmAvatar
+                    name={entry.gm.name}
+                    account={entry.gm.account}
+                    className={`size-5 text-xs ${classification === 'noise' ? 'opacity-50' : ''}`}
+                  />
+                  <span className="min-w-0 truncate">{entry.gm.name}</span>
+                </div>
                 <div
                   className={`min-w-0 flex-1 truncate ${classification === 'noise' ? 'opacity-50' : ''}`}
                 >
