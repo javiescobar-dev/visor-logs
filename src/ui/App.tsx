@@ -20,6 +20,7 @@ import { controlClass } from './styles'
 import { countByGm } from '../domain/gmActivity'
 import { GmFilter } from './GmFilter'
 import { countByDay } from '../domain/dailyActivity'
+import { gmContext } from '../domain/gmContext'
 
 type DetailsPanel =
   | { kind: 'none' } // nada seleccionado
@@ -31,6 +32,7 @@ const PANEL_TITLES: Record<DetailsPanel['kind'], string> = {
   entry: 'Detalles del evento',
   errors: 'Líneas con errores',
 }
+const CONTEXT_RADIUS = 2
 
 function App() {
   // estado
@@ -102,6 +104,10 @@ function App() {
     [scopedEntries, classificationFilter],
   )
   const dailyActivity = useMemo(() => countByDay(scopedEntries), [scopedEntries])
+  const context = useMemo(
+    () => (result && selectedEntry ? gmContext(result.entries, selectedEntry, CONTEXT_RADIUS) : []),
+    [result, selectedEntry],
+  )
 
   async function loadFiles(files: File[]) {
     const logFiles = files.filter((file) => file.name.toLowerCase().endsWith('.log'))
@@ -279,7 +285,12 @@ function App() {
             </div>
           )}
           {panel.kind === 'entry' && (
-            <EntryDetails entry={panel.entry} classification={selectedClassification} />
+            <EntryDetails
+              entry={panel.entry}
+              classification={selectedClassification}
+              context={context}
+              onSelect={(entry) => setPanel({ kind: 'entry', entry })}
+            />
           )}
           {panel.kind === 'errors' && <ParseErrorsList errors={result?.errors ?? []} />}
         </div>

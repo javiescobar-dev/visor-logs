@@ -6,13 +6,16 @@ import type { LogEntry, Position, Target } from '../domain/LogEntry'
 import { CLASSIFICATION_BADGES } from './classificationStyles'
 import { CopyButton } from './CopyButton'
 import { formatTimestamp } from './formatTimestamp'
+import { CommandText } from './CommandText'
 
 interface EntryDetailsProps {
   entry: LogEntry
   classification: Classification | null
+  context: LogEntry[]
+  onSelect: (entry: LogEntry) => void
 }
 
-export function EntryDetails({ entry, classification }: EntryDetailsProps) {
+export function EntryDetails({ entry, classification, context, onSelect }: EntryDetailsProps) {
   const entryKey = `${entry.source}:${entry.lineNumber}`
 
   return (
@@ -44,7 +47,11 @@ export function EntryDetails({ entry, classification }: EntryDetailsProps) {
           {entry.kind === 'command' ? 'Comando' : 'Acción'}
         </p>
         <p className="break-words font-mono text-slate-100">
-          {entry.kind === 'command' ? `.${entry.commandText}` : entry.actionText}
+          {entry.kind === 'command' ? (
+            <CommandText commandText={`.${entry.commandText}`} />
+          ) : (
+            entry.actionText
+          )}
         </p>
       </div>
 
@@ -92,6 +99,37 @@ export function EntryDetails({ entry, classification }: EntryDetailsProps) {
             </Field>
             <Field label="Jugador del ticket">{entry.origin.ticketPlayer ?? '—'}</Field>
           </Fields>
+        </div>
+      )}
+
+      {/* Qué hizo el mismo GM justo antes y después */}
+      {context.length > 1 && (
+        <div>
+          <p className="mb-1.5 text-xs text-slate-400">Contexto del mismo GM</p>
+          <ul className="flex flex-col gap-0.5">
+            {context.map((other) => (
+              <li key={`${other.source}:${other.lineNumber}`}>
+                <button
+                  onClick={() => onSelect(other)}
+                  aria-current={other === entry}
+                  className={`flex w-full items-center gap-2.5 rounded px-2 py-1 text-left font-mono text-xs ${
+                    other === entry
+                      ? 'bg-slate-800 text-slate-100'
+                      : 'text-slate-400 hover:bg-slate-800/60'
+                  }`}
+                >
+                  <span className="shrink-0">{formatTimestamp(other.timestamp).slice(5)}</span>
+                  <span className="min-w-0 truncate">
+                    {other.kind === 'command' ? (
+                      <CommandText commandText={other.commandText} />
+                    ) : (
+                      other.actionText
+                    )}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
