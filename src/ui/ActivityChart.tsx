@@ -28,7 +28,7 @@ export function ActivityChart({ activity }: ActivityChartProps) {
             : `${title} · ${range}`}
         </span>
         <span className="ml-auto flex items-center gap-1.5">
-          <span className="size-2 rounded bg-slate-500" /> entradas
+          <span className="size-2 rounded bg-bar" /> entradas
         </span>
         <span className="flex items-center gap-1.5">
           <span className="size-2 rounded bg-rose-400" /> alertas
@@ -48,7 +48,7 @@ export function ActivityChart({ activity }: ActivityChartProps) {
             className="flex min-w-0 flex-1 items-end justify-center hover:bg-slate-800"
           >
             <div
-              className={`flex w-full max-w-6 flex-col justify-end overflow-hidden rounded-t bg-slate-500 ${period.total > 0 ? 'min-h-1' : ''}`}
+              className={`flex w-full max-w-6 flex-col justify-end overflow-hidden rounded-t bg-bar ${period.total > 0 ? 'min-h-1' : ''}`}
               style={{ height: `${(period.total / max) * 100}%` }}
             >
               {period.alerts > 0 && (

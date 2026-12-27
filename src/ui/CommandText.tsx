@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { tokenizeCommand, type CommandToken, type TokenKind } from '../domain/commandTokens'
 
 const TOKEN_STYLES: Record<TokenKind, string> = {
@@ -22,9 +23,9 @@ export function CommandText({ commandText }: { commandText: string }) {
 
 function Token({ token }: { token: CommandToken }) {
   if (token.kind === 'link') {
-    // El color viene en el log; se aclara un poco porque el morado y el azul del juego se leen mal aquí
+    // El color llega en el log: se pasa como variable CSS y game-link (index.css) lo adapta al tema
     return (
-      <span style={{ color: `color-mix(in oklab, ${token.color} 85%, white)` }}>
+      <span className="game-link" style={{ '--link-color': token.color } as CSSProperties}>
         [{token.text}]
       </span>
     )

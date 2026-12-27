@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './themes.css';
 
 /* Tipografías propias (empaquetadas con la app, sin peticiones a terceros).
    Sustituyen a las de sistema en las clases font-sans (por defecto) y font-mono. */
@@ -11,6 +12,10 @@
 
   /* Radio de esquina de la clase `rounded`, usada en toda la app */
   --radius: 0.25rem;
+
+  /* Fondo de inputs y selects, y barras del gráfico: aparte porque el tema claro los cambia */
+  --color-control: var(--color-slate-800);
+  --color-bar: var(--color-slate-500);
 }
 
 /* Color de acento de la app: un solo sitio para cambiarlo.
@@ -22,6 +27,11 @@
 }
 
 @layer base {
+  /* Controles nativos (calendario, listas desplegables) en su versión oscura */
+  :root {
+    color-scheme: dark;
+  }
+
   * {
     scrollbar-width: thin;
     scrollbar-color: var(--color-slate-700) transparent;
@@ -30,5 +40,15 @@
   :focus-visible {
     outline: 2px solid var(--color-accent-400);
     outline-offset: 2px;
+  }
+}
+
+/* Enlace del juego: su color viene en el log (--link-color). Se aclara un poco porque el morado
+   y el azul se leen mal sobre fondo oscuro; en el tema claro se fija una luminosidad baja. */
+@utility game-link {
+  color: color-mix(in oklab, var(--link-color) 85%, white);
+
+  :root[data-theme='light'] & {
+    color: oklch(from var(--link-color) 0.5 c h);
   }
 }

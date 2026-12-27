@@ -1,0 +1,93 @@
+/* Temas de la app. Cada uno da otros valores a las mismas variables de Tailwind, así que los
+   componentes no cambian. Se activan con el atributo data-theme de <html>; sin él se ve
+   "Medianoche", el tema por defecto, que usa los colores originales de Tailwind.
+
+   Los nombres engañan en el tema claro: "slate-950" es siempre el fondo y "slate-100" el texto
+   más destacado, sea cual sea su color real. */
+
+/* Gris con una pizca de azul */
+:root[data-theme='carbon'] {
+  --color-slate-950: #0d1117;
+  --color-slate-900: #161b22;
+  --color-slate-800: #252b33;
+  --color-slate-700: #363d46;
+  --color-slate-600: #4d555f;
+  --color-slate-500: #7d8590;
+  --color-slate-400: #9aa3ad;
+  --color-slate-300: #c9d1d9;
+  --color-slate-200: #e6edf3;
+  --color-slate-100: #f3f6f9;
+}
+
+/* Paleta Catppuccin Mocha: más clara, con matiz violeta */
+:root[data-theme='mocha'] {
+  --color-slate-950: #181825;
+  --color-slate-900: #1e1e2e;
+  --color-slate-800: #313244;
+  --color-slate-700: #45475a;
+  --color-slate-600: #585b70;
+  --color-slate-500: #7f849c;
+  --color-slate-400: #a6adc8;
+  --color-slate-300: #bac2de;
+  --color-slate-200: #cdd6f4;
+  --color-slate-100: #e4e9fb;
+}
+
+/* Claro: además de los grises, oscurece los textos de color para que se lean sobre blanco.
+   Si la app empieza a usar un color nuevo, hay que añadirlo también aquí. */
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --color-slate-950: #f1f4f8;
+  --color-slate-900: #ffffff;
+  --color-slate-800: #e3e8ef;
+  --color-slate-700: #c5cedb;
+  --color-slate-600: #94a1b3;
+  --color-slate-500: #5b6a7f;
+  --color-slate-400: #475467;
+  --color-slate-300: #344054;
+  --color-slate-200: #1f2a3b;
+  --color-slate-100: #0f172a;
+
+  /* Alertas y errores */
+  --color-rose-200: #9f1239;
+  --color-rose-300: #be123c;
+  --color-rose-400: #e5506b;
+  --color-rose-900: #fb7185;
+  --color-rose-950: #fecdd3;
+
+  /* Inusuales y avisos */
+  --color-amber-200: #854d0e;
+  --color-amber-300: #92400e;
+  --color-amber-400: #f59e0b;
+  --color-amber-900: #f0b03f;
+  --color-amber-950: #fde68a;
+
+  /* Acento */
+  --color-sky-100: #0c4a6e;
+  --color-sky-200: #075985;
+  --color-sky-300: #0369a1;
+  --color-sky-400: #0284c7;
+
+  /* Comandos, acciones y avatares */
+  --color-blue-200: #1e40af;
+  --color-blue-300: #1d4ed8;
+  --color-blue-400: #3b82f6;
+  --color-cyan-200: #155e75;
+  --color-cyan-400: #06b6d4;
+  --color-emerald-200: #065f46;
+  --color-emerald-300: #047857;
+  --color-emerald-400: #10b981;
+  --color-fuchsia-200: #86198f;
+  --color-fuchsia-400: #d946ef;
+  --color-violet-200: #5b21b6;
+  --color-violet-300: #6d28d9;
+  --color-violet-400: #8b5cf6;
+  --color-teal-300: #0f766e;
+  --color-orange-300: #c2410c;
+  --color-pink-300: #be185d;
+  --color-yellow-200: #854d0e;
+
+  --color-control: #ffffff;
+  --color-bar: #a3afbf;
+}

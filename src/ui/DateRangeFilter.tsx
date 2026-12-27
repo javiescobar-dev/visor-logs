@@ -43,7 +43,7 @@ export function DateRangeFilter({
             aria-label="Desde"
             value={fromText}
             onChange={(event) => onFromChange(event.target.value)}
-            className={`${controlClass} w-full [color-scheme:dark] sm:w-auto`}
+            className={`${controlClass} w-full sm:w-auto`}
             title="Desde (hora del log)"
           />
           <span className="hidden text-slate-400 sm:inline">–</span>
@@ -52,7 +52,7 @@ export function DateRangeFilter({
             aria-label="Hasta"
             value={toText}
             onChange={(event) => onToChange(event.target.value)}
-            className={`${controlClass} w-full [color-scheme:dark] sm:w-auto`}
+            className={`${controlClass} w-full sm:w-auto`}
             title="Hasta (hora del log)"
           />
         </>
