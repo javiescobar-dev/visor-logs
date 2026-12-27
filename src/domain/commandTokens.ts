@@ -13,13 +13,13 @@ const WORDS = /\|c[0-9a-f]{8}\|H[^|]+\|h\[.+?\]\|h\|r|\S+/gi
 const GAME_LINK = /^\|c[0-9a-f]{2}([0-9a-f]{6})\|H[^|]+\|h\[(.+?)\]\|h\|r$/i
 
 export function tokenizeCommand(commandText: string): CommandToken[] {
-  const words: string[] = commandText.match(WORDS) ?? []
+  const words: string[] = commandText.replace(/^\.+/, '').match(WORDS) ?? []
   const firstArg = words.findIndex((word, index) => index > 0 && !COMMAND_WORD.test(word))
   const end = Math.min(firstArg === -1 ? words.length : firstArg, MAX_COMMAND_WORDS)
 
   const command = words.slice(0, end).join(' ')
   const args = words.slice(end).map(toArgument)
-  return [{ kind: 'command', text: command }, ...args]
+  return [{ kind: 'command', text: `.${command}` }, ...args]
 }
 
 function argumentKind(word: string): TokenKind {
