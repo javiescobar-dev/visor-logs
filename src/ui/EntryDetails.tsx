@@ -7,7 +7,7 @@ import { CLASSIFICATION_BADGES } from './classificationStyles'
 import { CopyButton } from './CopyButton'
 import { GmAvatar } from './GmAvatar'
 import { formatTimestamp } from './formatTimestamp'
-import { CommandText } from './CommandText'
+import { EntryText } from './EntryText'
 
 interface EntryDetailsProps {
   entry: LogEntry
@@ -46,11 +46,7 @@ export function EntryDetails({ entry, classification, context, onSelect }: Entry
           {entry.kind === 'command' ? 'Comando' : 'Acción'}
         </p>
         <p className="break-words font-mono text-slate-100">
-          {entry.kind === 'command' ? (
-            <CommandText commandText={`.${entry.commandText}`} />
-          ) : (
-            entry.actionText
-          )}
+          <EntryText entry={entry} detailed />
         </p>
       </div>
 
@@ -119,11 +115,7 @@ export function EntryDetails({ entry, classification, context, onSelect }: Entry
                 >
                   <span className="shrink-0">{formatTimestamp(other.timestamp).slice(5)}</span>
                   <span className="min-w-0 truncate">
-                    {other.kind === 'command' ? (
-                      <CommandText commandText={other.commandText} />
-                    ) : (
-                      other.actionText
-                    )}
+                    <EntryText entry={other} />
                   </span>
                 </button>
               </li>

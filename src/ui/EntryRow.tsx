@@ -1,7 +1,6 @@
 import type { ClassifiedEntry } from '../domain/GmProfile'
-import type { LogEntry } from '../domain/LogEntry'
 import { CLASSIFICATION_BADGES } from './classificationStyles'
-import { CommandText } from './CommandText'
+import { EntryText } from './EntryText'
 import { formatTimestamp } from './formatTimestamp'
 import { GmAvatar } from './GmAvatar'
 
@@ -56,14 +55,6 @@ export function CompactRow({ row: { entry, classification } }: { row: Classified
         </div>
       </div>
     </>
-  )
-}
-
-function EntryText({ entry }: { entry: LogEntry }) {
-  return entry.kind === 'command' ? (
-    <CommandText commandText={`.${entry.commandText}`} />
-  ) : (
-    entry.actionText
   )
 }
 
