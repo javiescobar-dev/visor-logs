@@ -52,4 +52,30 @@ describe('parseGameAction', () => {
       account: 512999,
     })
   })
+
+  it('reads money sent by mail', () => {
+    const text =
+      'mail money: 50000 to: Thrandor (GUID Full: 0x00000000000a1b2c Type: Player Low: 662316) (Account: 512999)'
+    expect(parseGameAction(text)).toEqual({
+      kind: 'money',
+      method: 'mail',
+      copper: 50000,
+      receiver: 'Thrandor',
+      account: 512999,
+    })
+  })
+
+  it('reads money given to a player as a trade', () => {
+    const text = 'give money (Amount: 50000) to player: Thrandor (Account: 512999)'
+    expect(parseGameAction(text)).toMatchObject({ method: 'trade', receiver: 'Thrandor' })
+  })
+
+  it('reads money deposited in a guild bank', () => {
+    const text = 'deposit money (Amount: 50000) to guild bank (Guild ID 12)'
+    expect(parseGameAction(text)).toMatchObject({
+      method: 'deposit',
+      receiver: null,
+      account: null,
+    })
+  })
 })
