@@ -19,4 +19,37 @@ describe('parseGameAction', () => {
       text: 'did something new',
     })
   })
+
+  it('reads an item deposited in a guild bank', () => {
+    const text =
+      'deposit item: Fire Seed (Entry: 34664 Count: 20) to guild bank named: Hermandad del Alba (Guild ID: 12)'
+    expect(parseGameAction(text)).toEqual({
+      kind: 'item',
+      method: 'deposit',
+      item: 'Fire Seed',
+      itemEntry: 34664,
+      count: 20,
+      receiver: 'Hermandad del Alba',
+      account: null,
+    })
+  })
+
+  it('reads an item sent by mail', () => {
+    const text =
+      'mail item: Fire Seed (Entry: 34664 Count: 20) to: Thrandor (GUID Full: 0x00000000000a1b2c Type: Player Low: 662316) (Account: 512999)'
+    expect(parseGameAction(text)).toMatchObject({
+      method: 'mail',
+      receiver: 'Thrandor',
+      account: 512999,
+    })
+  })
+
+  it('reads an item traded to a player', () => {
+    const text = 'trade: Fire Seed (Entry: 34664 Count: 20) to player: Thrandor (Account: 512999)'
+    expect(parseGameAction(text)).toMatchObject({
+      method: 'trade',
+      receiver: 'Thrandor',
+      account: 512999,
+    })
+  })
 })
