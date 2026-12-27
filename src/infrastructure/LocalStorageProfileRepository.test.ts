@@ -1,19 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { LocalStorageProfileRepository } from './LocalStorageProfileRepository'
 import type { GmProfile } from '../domain/GmProfile'
-
-// Imita el localStorage del navegador usando un Map en memoria
-class FakeStorage {
-  private readonly data = new Map<string, string>()
-
-  getItem(key: string): string | null {
-    return this.data.get(key) ?? null // el real devuelve null, no undefined
-  }
-
-  setItem(key: string, value: string): void {
-    this.data.set(key, value)
-  }
-}
+import { FakeStorage } from '../testing/FakeStorage'
 
 const PROFILE: GmProfile = {
   id: 'support',
