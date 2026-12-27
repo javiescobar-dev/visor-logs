@@ -1,3 +1,4 @@
+import { Shield, User } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { parseGameAction, type GameAction, type TransferMethod } from '../domain/gameAction'
 import { splitMoney } from '../domain/money'
@@ -10,7 +11,7 @@ const METHOD_LABELS: Record<TransferMethod, string> = {
 
 interface ActionTextProps {
   actionText: string
-  detailed?: boolean // añade el ID del objeto (panel de detalles)
+  detailed?: boolean // panel de detalles: añade el ID del objeto y escribe «jugador» o «hermandad»
 }
 
 // Acción registrada por el servidor, en español y con el mismo aspecto que un comando
@@ -27,7 +28,8 @@ function ActionContent({ action, detailed }: { action: GameAction; detailed: boo
     case 'ownership':
       return (
         <>
-          <ActionBadge>cambio de cuenta</ActionBadge> <Name>{action.player}</Name> <Muted>de</Muted>{' '}
+          <ActionBadge>cambio de cuenta</ActionBadge>{' '}
+          <Party kind="player" name={action.player} detailed={detailed} /> <Muted>de</Muted>{' '}
           <AccountNumber>{action.fromAccount}</AccountNumber> <Muted>a</Muted>{' '}
           <AccountNumber>{action.toAccount}</AccountNumber>
         </>
@@ -39,7 +41,7 @@ function ActionContent({ action, detailed }: { action: GameAction; detailed: boo
           <span className="text-slate-200">[{action.item}]</span>{' '}
           <span className="text-teal-300">×{action.count}</span>
           {detailed && <Muted> (ID {action.itemEntry})</Muted>}{' '}
-          <Receiver name={action.receiver} account={action.account} />
+          <Receiver action={action} detailed={detailed} />
         </>
       )
     case 'money':
@@ -47,7 +49,7 @@ function ActionContent({ action, detailed }: { action: GameAction; detailed: boo
         <>
           <ActionBadge>{METHOD_LABELS[action.method]} · dinero</ActionBadge>{' '}
           <span className="text-yellow-200">{formatMoney(action.copper)}</span>{' '}
-          <Receiver name={action.receiver ?? 'banco de hermandad'} account={action.account} />
+          <Receiver action={action} detailed={detailed} />
         </>
       )
     case 'unknown':
@@ -55,12 +57,45 @@ function ActionContent({ action, detailed }: { action: GameAction; detailed: boo
   }
 }
 
-function Receiver({ name, account }: { name: string; account: number | null }) {
+type Transfer = Extract<GameAction, { kind: 'item' | 'money' }>
+
+function Receiver({ action, detailed }: { action: Transfer; detailed: boolean }) {
+  // Un depósito siempre va a un banco de hermandad; el correo y el intercambio, a un jugador
+  const kind = action.method === 'deposit' ? 'guild' : 'player'
   return (
     <>
-      <Muted>→</Muted> <Name>{name}</Name>
-      {account !== null && <Muted> ({account})</Muted>}
+      <Muted>→</Muted> <Party kind={kind} name={action.receiver} detailed={detailed} />
+      {action.account !== null && (
+        <Muted>
+          {' '}
+          ({detailed && 'cuenta '}
+          {action.account})
+        </Muted>
+      )}
     </>
+  )
+}
+
+const PARTIES = {
+  player: { label: 'jugador', Icon: User, className: 'text-pink-300' },
+  guild: { label: 'hermandad', Icon: Shield, className: 'text-violet-300' },
+}
+
+interface PartyProps {
+  kind: keyof typeof PARTIES
+  name: string | null // null: el log no lo dice
+  detailed: boolean
+}
+
+// Jugador o hermandad: icono y color en la tabla; en los detalles, también la palabra
+function Party({ kind, name, detailed }: PartyProps) {
+  const { label, Icon, className } = PARTIES[kind]
+  return (
+    <span className={className} title={label}>
+      <Icon size={12} aria-label={label} className="mr-1 inline align-[-1px]" />
+      {detailed && name !== null && <Muted>{label} </Muted>}
+      {name ?? label}
+    </span>
   )
 }
 
@@ -69,10 +104,6 @@ function ActionBadge({ children }: { children: ReactNode }) {
   return (
     <span className="rounded bg-emerald-400/15 px-1.5 py-0.5 text-emerald-300">{children}</span>
   )
-}
-
-function Name({ children }: { children: ReactNode }) {
-  return <span className="text-pink-300">{children}</span>
 }
 
 function AccountNumber({ children }: { children: ReactNode }) {
