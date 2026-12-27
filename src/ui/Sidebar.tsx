@@ -10,6 +10,7 @@ import { useState } from 'react'
 import type { AccountActivity } from '../domain/gmActivity'
 import { GmList } from './GmList'
 import type { GmSelection } from './gmSelection'
+import { ThemePicker } from './ThemePicker'
 
 const LOCAL_FIRST_TEXT = 'Los logs se leen en tu navegador y no se suben a ningún servidor.'
 
@@ -81,9 +82,10 @@ export function Sidebar({ open, onClose, gmActivity, selectedGm, onGmChange }: S
           onChange={onGmChange}
         />
       )}
+      <ThemePicker collapsed={collapsed} />
       <div
         title={`Procesado local. ${LOCAL_FIRST_TEXT}`}
-        className="mt-auto flex gap-2 p-2.5 text-xs leading-snug text-slate-400"
+        className="flex gap-2 p-2.5 text-xs leading-snug text-slate-400"
       >
         <ShieldCheck size={16} className="mt-px shrink-0 text-emerald-300/80" />
         {!collapsed && (
