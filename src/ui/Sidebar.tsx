@@ -10,6 +10,7 @@ import { useState } from 'react'
 import type { AccountActivity } from '../domain/gmActivity'
 import { GmList } from './GmList'
 import type { GmSelection } from './gmSelection'
+import { Logo } from './Logo'
 import { ThemePicker } from './ThemePicker'
 
 const LOCAL_FIRST_TEXT = 'Los logs se leen en tu navegador y no se suben a ningún servidor.'
@@ -31,7 +32,7 @@ export function Sidebar({ open, onClose, gmActivity, selectedGm, onGmChange }: S
       className={`${open ? 'flex' : 'hidden'} fixed inset-y-0 left-0 z-20 w-72 flex-col lg:static lg:flex ${collapsed ? 'lg:w-16' : 'lg:w-60'} shrink-0 overflow-hidden border-r border-slate-800 bg-slate-900 p-3 transition-[width] duration-200`}
     >
       <div className="flex items-center gap-2.5 px-1 pb-4">
-        <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-7 shrink-0" />
+        <Logo className="size-7 shrink-0" />
         {!collapsed && (
           <h1 className="whitespace-nowrap text-base font-bold text-slate-100">Visor de Logs GM</h1>
         )}

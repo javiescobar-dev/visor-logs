@@ -1,11 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <!-- Fondo: slate-900 redondeado (sin negro puro) -->
-  <rect width="32" height="32" rx="7" fill="#0f172a" />
-  <!-- Documento de log: sky-300 (color de acento) -->
-  <rect x="6" y="4.5" width="15" height="20" rx="2.5" stroke="#7dd3fc" stroke-width="2" />
-  <!-- Líneas del log -->
-  <path d="M9.5 10h8M9.5 14h8M9.5 18h4.5" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round" opacity="0.7" />
-  <!-- Lupa: el cristal tapa la esquina del documento -->
-  <circle cx="21" cy="21" r="5" fill="#0f172a" stroke="#bae6fd" stroke-width="2.2" />
-  <path d="M24.7 24.7 28 28" stroke="#bae6fd" stroke-width="2.6" stroke-linecap="round" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 3 26 27" fill="none">
+  <!-- Icono de la pestaña, sin fondo. No conoce el tema de la app: solo si el sistema va en claro u oscuro.
+       El logo del menú es src/ui/Logo.tsx (mismo dibujo); si cambia uno, cambia el otro. -->
+  <style>
+    g { stroke: #0369a1; stroke-linecap: round }
+    @media (prefers-color-scheme: dark) { g { stroke: #7dd3fc } }
+  </style>
+  <!-- La máscara recorta el documento donde lo tapa la lupa -->
+  <mask id="lens" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32">
+    <rect width="32" height="32" fill="#fff" />
+    <circle cx="21" cy="21" r="7.2" fill="#000" />
+  </mask>
+  <g>
+    <g mask="url(#lens)">
+      <rect x="6" y="4.5" width="15" height="20" rx="2.5" stroke-width="2.2" />
+      <path d="M9.5 10h8M9.5 14h8M9.5 18h4.5" stroke-width="1.8" />
+    </g>
+    <circle cx="21" cy="21" r="5" stroke-width="2.4" />
+    <path d="M24.7 24.7 28 28" stroke-width="2.8" />
+  </g>
 </svg>
