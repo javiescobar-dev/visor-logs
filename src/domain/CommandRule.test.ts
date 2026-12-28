@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { matchesCommand } from './CommandRule'
+import { matchesCommand, matchesSearch, toWords } from './CommandRule'
 
 describe('matchesCommand', () => {
   it('matches an exact command', () => {
@@ -44,5 +44,33 @@ describe('matchesCommand', () => {
 
   it('numeric words should match exactly', () => {
     expect(matchesCommand('additem 54213', 'additem 54')).toBe(false)
+  })
+})
+
+describe('matchesSearch', () => {
+  const matches = (query: string, text: string) => matchesSearch(toWords(query), toWords(text))
+
+  it('finds a command however it is abbreviated on either side', () => {
+    for (const query of ['quest add', 'q add', 'que add', 'q ad']) {
+      expect(matches(query, 'quest add 24579')).toBe(true)
+      expect(matches(query, '.q add 24579')).toBe(true)
+    }
+  })
+
+  it('rejects a different command', () => {
+    expect(matches('quest add', 'quest remove 24579')).toBe(false)
+  })
+
+  it('rejects a text with fewer words than the search', () => {
+    expect(matches('quest add', 'quest')).toBe(false)
+  })
+
+  it('compares numbers exactly', () => {
+    expect(matches('additem 49426', 'add 4')).toBe(false)
+    expect(matches('additem 49426', 'add 49426')).toBe(true)
+  })
+
+  it('finds nothing with an empty search', () => {
+    expect(matches('', 'quest add')).toBe(false)
   })
 })

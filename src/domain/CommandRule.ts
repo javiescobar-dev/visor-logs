@@ -19,3 +19,19 @@ export function matchesWords(ruleWords: string[], textWords: string[]): boolean 
 export function matchesCommand(rule: string, text: string): boolean {
   return matchesWords(toWords(rule), toWords(text))
 }
+
+// Compara lo que se escribe en el buscador con un comando del log; cualquiera puede ir abreviado
+export function matchesSearch(queryWords: string[], textWords: string[]): boolean {
+  if (queryWords.length === 0) return false
+  return queryWords.every((queryWord, index) => {
+    const textWord = textWords[index]
+    // el log tiene menos palabras
+    if (textWord === undefined) return false
+
+    // first check in case of numeric word, should match exactly
+    if (/^\d+$/.test(textWord)) return textWord === queryWord
+
+    // otherwise, check if start with that words
+    return queryWord.startsWith(textWord) || textWord.startsWith(queryWord)
+  })
+}
