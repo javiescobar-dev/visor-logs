@@ -1,5 +1,7 @@
 import { matchesSearch, toWords } from '../domain/CommandRule'
+import { parseGameAction } from '../domain/gameAction'
 import type { Classification, ClassifiedEntry } from '../domain/GmProfile'
+import { actionLabel } from './actionLabel'
 
 export interface EntryFilter {
   classification: Classification | null // null = sin filtrar por clasificación
@@ -18,7 +20,7 @@ interface TextQuery {
 export function filterEntries(entries: ClassifiedEntry[], filter: EntryFilter): ClassifiedEntry[] {
   const query: TextQuery = {
     text: filter.text.trim().toLowerCase(),
-    words: toWords(filter.text),
+    words: toWords(plainText(filter.text)),
   }
   return entries.filter(
     (c) =>
@@ -37,7 +39,11 @@ function matchesClassification(c: ClassifiedEntry, filter: EntryFilter): boolean
 function matchesText(c: ClassifiedEntry, query: TextQuery): boolean {
   if (query.text === '') return true
   if (c.entry.gm.name.toLowerCase().includes(query.text)) return true
-  if (c.entry.kind !== 'command') return c.entry.actionText.toLowerCase().includes(query.text)
+  if (c.entry.kind !== 'command')
+    return (
+      c.entry.actionText.toLowerCase().includes(query.text) ||
+      matchesAction(c.entry.actionText, query.words)
+    )
   else
     return (
       c.entry.commandText.toLowerCase().includes(query.text) ||
@@ -58,4 +64,18 @@ function matchesCharacter(c: ClassifiedEntry, filter: EntryFilter): boolean {
 
 function matchesAccount(c: ClassifiedEntry, filter: EntryFilter): boolean {
   return filter.account === null || c.entry.gm.account === filter.account
+}
+
+function matchesAction(actionText: string, words: string[]): boolean {
+  const text = plainText(`${actionLabel(parseGameAction(actionText))} ${actionText}`)
+  return words.every((word) => {
+    return text.includes(word)
+  })
+}
+
+function plainText(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
 }

@@ -135,4 +135,22 @@ describe('filterEntries', () => {
   it('accepts the leading dot shown on screen', () => {
     expect(filterEntries(entries, { ...NO_FILTER, text: '.ban account' })).toEqual([entries[2]])
   })
+
+  it('finds actions by their Spanish name, with or without accents', () => {
+    const mail: ClassifiedEntry = {
+      entry: actionEntry('mail money: 50000 to: Thrandor (Account: 512999)'),
+      classification: 'highlight',
+    }
+    const deposit: ClassifiedEntry = {
+      entry: actionEntry('deposit money (Amount: 50000) to guild bank (Guild ID 12)'),
+      classification: 'highlight',
+    }
+    const search = (text: string) => filterEntries([mail, deposit], { ...NO_FILTER, text })
+
+    expect(search('depósito')).toEqual([deposit])
+    expect(search('deposito')).toEqual([deposit])
+    expect(search('dinero')).toEqual([mail, deposit])
+    expect(search('correo thrandor')).toEqual([mail])
+    expect(search('mail money')).toEqual([mail]) // el texto original sigue valiendo
+  })
 })
