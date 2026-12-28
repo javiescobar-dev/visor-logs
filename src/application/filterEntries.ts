@@ -67,10 +67,9 @@ function matchesAccount(c: ClassifiedEntry, filter: EntryFilter): boolean {
 }
 
 function matchesAction(actionText: string, words: string[]): boolean {
+  if (words.length === 0) return false // every() de una lista vacía es true
   const text = plainText(`${actionLabel(parseGameAction(actionText))} ${actionText}`)
-  return words.every((word) => {
-    return text.includes(word)
-  })
+  return words.every((word) => text.includes(word))
 }
 
 function plainText(text: string): string {

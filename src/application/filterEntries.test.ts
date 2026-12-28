@@ -153,4 +153,12 @@ describe('filterEntries', () => {
     expect(search('correo thrandor')).toEqual([mail])
     expect(search('mail money')).toEqual([mail]) // el texto original sigue valiendo
   })
+
+  it('does not match every action when the search has no words', () => {
+    const mail: ClassifiedEntry = {
+      entry: actionEntry('mail money: 50000 to: Thrandor (Account: 512999)'),
+      classification: 'highlight',
+    }
+    expect(filterEntries([mail], { ...NO_FILTER, text: '.' })).toEqual([])
+  })
 })
