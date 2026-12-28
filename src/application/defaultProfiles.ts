@@ -16,7 +16,7 @@ const ALWAYS_SENSITIVE = ['ban', 'character changeaccount', 'send money', 'send 
 export const DEFAULT_PROFILES: GmProfile[] = [
   {
     id: 'support',
-    name: 'Soporte / Tickets',
+    name: 'Asistencia',
     noiseCommands: [
       ...GM_MODE_NOISE,
       'ticket viewid',
