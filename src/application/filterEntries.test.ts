@@ -120,4 +120,19 @@ describe('filterEntries', () => {
       ).toEqual([timed[1]])
     })
   })
+
+  it('finds a command whatever abbreviation the log or the search uses', () => {
+    const quests: ClassifiedEntry[] = [
+      { entry: commandEntry('quest add 24579'), classification: 'normal' },
+      { entry: commandEntry('.q add 24579'), classification: 'normal' },
+      { entry: commandEntry('quest remove 24579'), classification: 'normal' },
+    ]
+    const expected = [quests[0], quests[1]]
+    expect(filterEntries(quests, { ...NO_FILTER, text: 'quest add' })).toEqual(expected)
+    expect(filterEntries(quests, { ...NO_FILTER, text: 'que ad' })).toEqual(expected)
+  })
+
+  it('accepts the leading dot shown on screen', () => {
+    expect(filterEntries(entries, { ...NO_FILTER, text: '.ban account' })).toEqual([entries[2]])
+  })
 })

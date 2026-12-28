@@ -1,3 +1,4 @@
+import { matchesSearch, toWords } from '../domain/CommandRule'
 import type { Classification, ClassifiedEntry } from '../domain/GmProfile'
 
 export interface EntryFilter {
@@ -9,14 +10,23 @@ export interface EntryFilter {
   to: Date | null
 }
 
+interface TextQuery {
+  text: string // tal cual, en minúsculas: encuentra trozos, números y nombres
+  words: string[] // en palabras: encuentra comandos abreviados
+}
+
 export function filterEntries(entries: ClassifiedEntry[], filter: EntryFilter): ClassifiedEntry[] {
+  const query: TextQuery = {
+    text: filter.text.trim().toLowerCase(),
+    words: toWords(filter.text),
+  }
   return entries.filter(
     (c) =>
       matchesClassification(c, filter) &&
-      matchesText(c, filter) &&
       matchesDateRange(c, filter) &&
       matchesCharacter(c, filter) &&
-      matchesAccount(c, filter),
+      matchesAccount(c, filter) &&
+      matchesText(c, query),
   )
 }
 
@@ -24,11 +34,15 @@ function matchesClassification(c: ClassifiedEntry, filter: EntryFilter): boolean
   return filter.classification === null || c.classification === filter.classification
 }
 
-function matchesText(c: ClassifiedEntry, filter: EntryFilter): boolean {
-  if (filter.text === '') return true
-  const query = filter.text.toLowerCase()
-  const text = c.entry.kind === 'command' ? c.entry.commandText : c.entry.actionText
-  return text.toLowerCase().includes(query) || c.entry.gm.name.toLowerCase().includes(query)
+function matchesText(c: ClassifiedEntry, query: TextQuery): boolean {
+  if (query.text === '') return true
+  if (c.entry.gm.name.toLowerCase().includes(query.text)) return true
+  if (c.entry.kind !== 'command') return c.entry.actionText.toLowerCase().includes(query.text)
+  else
+    return (
+      c.entry.commandText.toLowerCase().includes(query.text) ||
+      matchesSearch(query.words, toWords(c.entry.commandText))
+    )
 }
 
 function matchesDateRange(c: ClassifiedEntry, filter: EntryFilter): boolean {
