@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from 'react'
+import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import type { ParseResult } from '../application/ParseLogFileUseCase'
 import { applyProfileRules, loadProfiles, parseLogFiles } from './composition'
@@ -43,6 +43,8 @@ function App() {
   const [panel, setPanel] = useState<DetailsPanel>({ kind: 'none' })
   const [classificationFilter, setClassificationFilter] = useState<Classification | null>(null)
   const [searchText, setSearchText] = useState('')
+  // Copia que React actualiza con menos prioridad: filtrar no frena la escritura en el buscador
+  const deferredSearchText = useDeferredValue(searchText)
   const [isDragging, setIsDragging] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [fromText, setFromText] = useState('')
@@ -69,13 +71,13 @@ function App() {
     () =>
       filterEntries(classified, {
         classification: null,
-        text: searchText,
+        text: deferredSearchText,
         account: null,
         character: null,
         from: parseFromInput(fromText),
         to: parseToInput(toText),
       }),
-    [classified, searchText, fromText, toText],
+    [classified, deferredSearchText, fromText, toText],
   )
   const gmActivity = useMemo(() => countByAccount(baseEntries), [baseEntries])
   const scopedEntries = useMemo(
