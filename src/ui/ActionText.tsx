@@ -1,13 +1,8 @@
 import { Shield, User } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { parseGameAction, type GameAction, type TransferMethod } from '../domain/gameAction'
+import { actionLabel } from '../application/actionLabel'
+import { parseGameAction, type GameAction } from '../domain/gameAction'
 import { splitMoney } from '../domain/money'
-
-const METHOD_LABELS: Record<TransferMethod, string> = {
-  mail: 'correo',
-  deposit: 'depósito',
-  trade: 'intercambio',
-}
 
 interface ActionTextProps {
   actionText: string
@@ -28,7 +23,7 @@ function ActionContent({ action, detailed }: { action: GameAction; detailed: boo
     case 'ownership':
       return (
         <>
-          <ActionBadge>cambio de cuenta</ActionBadge>{' '}
+          <ActionBadge>{actionLabel(action)}</ActionBadge>{' '}
           <Party kind="player" name={action.player} detailed={detailed} /> <Muted>de</Muted>{' '}
           <AccountNumber>{action.fromAccount}</AccountNumber> <Muted>a</Muted>{' '}
           <AccountNumber>{action.toAccount}</AccountNumber>
@@ -37,7 +32,7 @@ function ActionContent({ action, detailed }: { action: GameAction; detailed: boo
     case 'item':
       return (
         <>
-          <ActionBadge>{METHOD_LABELS[action.method]} · objeto</ActionBadge>{' '}
+          <ActionBadge>{actionLabel(action)}</ActionBadge>{' '}
           <span className="text-slate-200">[{action.item}]</span>{' '}
           <span className="text-teal-300">×{action.count}</span>
           {detailed && <Muted> (ID {action.itemEntry})</Muted>}{' '}
@@ -47,7 +42,7 @@ function ActionContent({ action, detailed }: { action: GameAction; detailed: boo
     case 'money':
       return (
         <>
-          <ActionBadge>{METHOD_LABELS[action.method]} · dinero</ActionBadge>{' '}
+          <ActionBadge>{actionLabel(action)}</ActionBadge>{' '}
           <span className="text-yellow-200">{formatMoney(action.copper)}</span>{' '}
           <Receiver action={action} detailed={detailed} />
         </>
