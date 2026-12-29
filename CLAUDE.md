@@ -21,7 +21,7 @@ El desarrollador viene de C++, lógica de videojuegos y desarrollo móvil. Está
 - **Estilos:** Tailwind CSS. Tema oscuro descansado (Slate/Zinc/Catppuccin). **Prohibido el negro puro `#000000`.** Etiquetas en colores pastel suaves.
 - **Testing:** Vitest (TDD en `domain` y `application`).
 - **Rendimiento:** `@tanstack/react-virtual` para listas de decenas de miles de líneas.
-- **Persistencia Fase 1:** `localStorage` + exportar/importar perfiles en JSON, siempre detrás del patrón Repository.
+- **Persistencia Fase 1:** solo el tema elegido, en `localStorage` y detrás de una interfaz (`ThemeStore`). Los logs y los perfiles no se guardan.
 
 ## Arquitectura (Clean Architecture)
 
@@ -43,19 +43,23 @@ infrastructure ──► application / domain
 ```
 
 - `domain/` **no importa nada** de las otras capas. Cero React, cero DOM, cero `window`, cero `localStorage`, cero `File`.
-- `application/` solo importa de `domain/`. Recibe dependencias (repositorios) por **inyección** a través de interfaces definidas en `domain/`.
-- `infrastructure/` implementa las interfaces de `domain/` (p. ej. `LocalStorageProfileRepository implements ProfileRepository`).
+- `application/` solo importa de `domain/`. Recibe dependencias (repositorios) por **inyección** a través de interfaces definidas en `domain/` o en la propia `application/`.
+- `infrastructure/` implementa las interfaces de `domain/` o `application/` (p. ej. `LocalStorageThemeStore implements ThemeStore`).
 - `ui/` consume casos de uso y pinta datos. **Nada de lógica de negocio en componentes** (ni parseo, ni clasificación, ni agrupación).
 - El "cableado" (qué implementación concreta se inyecta) se hace en un único punto de composición en `ui/` (composition root).
 
 ### Piezas previstas
 
-- **Dominio:** `LogEntry`, `GmProfile`, `AuditSummary`, Value Objects asociados, `ProfileRepository` (interfaz).
+- **Dominio:** `LogEntry`, `GmProfile`, `AuditSummary`, Value Objects asociados, `KNOWN_COMMANDS` (lista de comandos de TrinityCore 3.3.5).
 - **Aplicación:**
   - `ParseLogFileUseCase`: texto plano → `LogEntry[]`.
   - `ApplyProfileRulesUseCase`: clasifica cada entrada como `noise | normal | highlight | alert` según el perfil activo.
   - `GroupLogEntriesUseCase` (Fase 1.5): fusiona `ticket response append <id>` consecutivos y agrupa ráfagas repetitivas (`morph`, `aura`/`unaura`...).
-- **Infraestructura:** `LocalStorageProfileRepository`, lector de ficheros.
+- **Infraestructura:** `LocalStorageThemeStore`.
+
+### Decisión: perfiles sin editor en la Fase 1
+
+Los perfiles viven en `src/application/defaultProfiles.ts` y van dentro de la web. **No se copian al navegador ni hay editor**: así todos auditan con las mismas reglas y un cambio llega a todos al publicar. En la Fase 2, con servidor, se valorará editarlos desde el portal (el `ProfileRepository` anterior está en el historial de git).
 
 ## Formato de log
 
@@ -70,7 +74,7 @@ infrastructure ──► application / domain
 
 - Drag & Drop de uno o varios `.log` (en memoria, sin subir nada).
 - Tabla: Fecha/Hora | GM | Comando (badge) | Argumentos | Objetivo (Selected) | Mapa/Área. GUIDs, Account y X/Y/Z ocultos; visibles al expandir la fila.
-- Perfiles configurables (predefinidos "Soporte/Tickets" y "Eventos" + propios): comandos de ruido, comandos comunes, comandos sensibles. Alerta = comando fuera de comunes o marcado como sensible.
+- Perfiles predefinidos (Asistencia, Eventos, Tester y Administración): comandos de ruido, comandos comunes, comandos sensibles. Alerta = comando fuera de comunes o marcado como sensible.
 - Buscador instantáneo (texto, jugador, comando, rango de fechas) y cabecera con métricas (total líneas, comandos únicos, contador clicable de alertas).
 - Los GMs pueden escribir comandos abreviados (`go cre` = `go creature`). El log guarda el texto tal cual; la resolución al comando canónico es responsabilidad separada del parseo.
 
@@ -78,7 +82,7 @@ infrastructure ──► application / domain
 
 Tema oscuro suave (`bg-slate-950` / `bg-slate-900`).
 
-- **Izquierda:** sidebar colapsable de navegación (Auditoría de Logs, Configuración de Perfiles).
+- **Izquierda:** sidebar colapsable con la navegación (Auditoría), la lista de GMs por cuenta y el selector de tema.
 - **Centro:** barra superior con buscador, filtros, selector de perfil y contador de alertas; debajo, tabla virtualizada limpia (Fecha, GM, Acción/Comando, Resultado rápido con badge de color).
 - **Derecha:** panel fijo "Detalles del Evento" con la fila seleccionada: GM + Cuenta, Ubicación/Coordenadas, Datos del Objetivo y bloque monospace con la línea de log original + botón de copiar.
 
@@ -87,8 +91,8 @@ Tema oscuro suave (`bg-slate-950` / `bg-slate-900`).
 1. Inicialización (Vite + React + TS + Tailwind + Vitest), Git y estructura de carpetas.
 2. TDD: `LogEntry` + `ParseLogFileUseCase`.
 3. TDD: `GmProfile` + `ApplyProfileRulesUseCase`.
-4. Infraestructura: `LocalStorageProfileRepository`.
-5. UI: Drag & Drop, tabla virtualizada, filtros, editor de perfiles.
+4. Infraestructura: `LocalStorageThemeStore`.
+5. UI: Drag & Drop, tabla virtualizada, filtros, temas.
 
 ## Convenciones
 
