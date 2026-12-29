@@ -1,9 +1,9 @@
-import { useDeferredValue, useEffect, useMemo, useState } from 'react'
+import { useDeferredValue, useMemo, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import type { ParseResult } from '../application/ParseLogFileUseCase'
-import { applyProfileRules, loadProfiles, parseLogFiles } from './composition'
+import { applyProfileRules, parseLogFiles } from './composition'
 import { EntryTable } from './EntryTable'
-import type { Classification, GmProfile } from '../domain/GmProfile'
+import type { Classification } from '../domain/GmProfile'
 import { Sidebar } from './Sidebar'
 import type { LogEntry } from '../domain/LogEntry'
 import { EntryDetails } from './EntryDetails'
@@ -22,6 +22,7 @@ import { GmFilter } from './GmFilter'
 import type { GmSelection } from './gmSelection'
 import { countByDay } from '../domain/dailyActivity'
 import { gmContext } from '../domain/gmContext'
+import { DEFAULT_PROFILES } from '../application/defaultProfiles'
 
 type DetailsPanel =
   | { kind: 'none' } // nada seleccionado
@@ -38,7 +39,6 @@ const CONTEXT_RADIUS = 2
 function App() {
   // estado
   const [result, setResult] = useState<ParseResult | null>(null)
-  const [profiles, setProfiles] = useState<GmProfile[]>([])
   const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null)
   const [panel, setPanel] = useState<DetailsPanel>({ kind: 'none' })
   const [classificationFilter, setClassificationFilter] = useState<Classification | null>(null)
@@ -54,13 +54,9 @@ function App() {
   const [gmFilter, setGmFilter] = useState<GmSelection | null>(null)
 
   // valores calculados a partir del estado seleccionado
-  const activeProfile = profiles.find((p) => p.id === selectedProfileId) ?? profiles[0]
+  const activeProfile =
+    DEFAULT_PROFILES.find((p) => p.id === selectedProfileId) ?? DEFAULT_PROFILES[0]
   const selectedEntry = panel.kind === 'entry' ? panel.entry : null
-
-  // cargar los perfiles una sola vez al aparecer
-  useEffect(() => {
-    loadProfiles.execute().then(setProfiles)
-  }, [])
 
   // calculos cacheados
   const classified = useMemo(
@@ -212,7 +208,7 @@ function App() {
                 value={activeProfile?.id ?? ''}
                 onChange={(event) => setSelectedProfileId(event.target.value)}
               >
-                {profiles.map((p) => (
+                {DEFAULT_PROFILES.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name}
                   </option>
