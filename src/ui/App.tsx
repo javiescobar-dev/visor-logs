@@ -18,6 +18,7 @@ import { Notice, type NoticeData } from './Notice'
 import { DateRangeFilter, type RangePreset } from './DateRangeFilter'
 import { controlClass } from './styles'
 import { countByAccount } from '../domain/gmActivity'
+import { LoadingOverlay } from './LoadingOverlay'
 import { GmFilter } from './GmFilter'
 import type { GmSelection } from './gmSelection'
 import { countByDay } from '../domain/dailyActivity'
@@ -35,6 +36,7 @@ const PANEL_TITLES: Record<DetailsPanel['kind'], string> = {
   errors: 'Líneas con errores',
 }
 const CONTEXT_RADIUS = 2
+const PAINT_DELAY_MS = 50
 
 function App() {
   // estado
@@ -45,6 +47,7 @@ function App() {
   const [searchText, setSearchText] = useState('')
   // Copia que React actualiza con menos prioridad: filtrar no frena la escritura en el buscador
   const deferredSearchText = useDeferredValue(searchText)
+  const [loadingFiles, setLoadingFiles] = useState(0) // cuántos ficheros se están leyendo; 0 = ninguno
   const [isDragging, setIsDragging] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [fromText, setFromText] = useState('')
@@ -113,16 +116,20 @@ function App() {
   )
 
   async function loadFiles(files: File[]) {
+    if (loadingFiles > 0) return // ya hay una carga en marcha
     const logFiles = files.filter((file) => file.name.toLowerCase().endsWith('.log'))
     if (logFiles.length === 0) {
       setNotice({ kind: 'error', text: 'Ninguno de los ficheros tiene extensión .log' })
       return
     }
     const ignoredCount = files.length - logFiles.length
+    setLoadingFiles(logFiles.length)
     try {
       const contents = await Promise.all(
         logFiles.map(async (file) => ({ name: file.name, content: await file.text() })),
       )
+      // Leer las líneas bloquea la página: antes damos tiempo a que se pinte el aviso de carga
+      await new Promise((resolve) => setTimeout(resolve, PAINT_DELAY_MS))
       const parsed = parseLogFiles.execute(contents)
       setResult(parsed)
       setGmFilter(null)
@@ -136,6 +143,8 @@ function App() {
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
       setNotice({ kind: 'error', text: `No se pudieron cargar los ficheros: ${message}` })
+    } finally {
+      setLoadingFiles(0)
     }
   }
 
@@ -183,7 +192,7 @@ function App() {
       {/* Fondo oscurecido: tocar fuera del menú lo cierra */}
       {isMenuOpen && (
         <div
-          className="fixed inset-0 z-10 bg-slate-950/70 lg:hidden"
+          className="fixed inset-0 z-10 animate-fade-in bg-slate-950/70 lg:hidden"
           onClick={() => setIsMenuOpen(false)}
         />
       )}
@@ -222,6 +231,7 @@ function App() {
                 type="file"
                 accept=".log"
                 multiple
+                disabled={loadingFiles > 0}
                 onChange={handleFileChange}
                 className="sr-only"
               />
@@ -327,6 +337,7 @@ function App() {
           {panel.kind === 'errors' && <ParseErrorsList errors={result?.errors ?? []} />}
         </div>
       </aside>
+      {loadingFiles > 0 && <LoadingOverlay fileCount={loadingFiles} />}
       {isDragging && (
         <div
           className="absolute inset-0 z-20 flex items-center justify-center border-4 border-dashed border-sky-300/60 bg-slate-900/80 text-lg text-sky-200"
