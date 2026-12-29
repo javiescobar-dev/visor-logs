@@ -37,7 +37,11 @@ export function matchesSearch(queryWords: string[], textWords: string[]): boolea
     if (textWord.startsWith(queryWord)) return true
 
     // log entry abbreviates the search term, if the search term is a command
-    return queryWord.startsWith(textWord) && isCommandStart(queryWords.slice(0, index + 1))
+    return (
+      queryWord.startsWith(textWord) &&
+      isCommandStart(queryWords.slice(0, index + 1)) &&
+      !isFullName(textWords.slice(0, index + 1))
+    )
   })
 }
 
@@ -45,5 +49,14 @@ export function matchesSearch(queryWords: string[], textWords: string[]): boolea
 function isCommandStart(words: string[]): boolean {
   return KNOWN_COMMANDS.some((known) =>
     words.every((word, index) => known[index]?.startsWith(word)),
+  )
+}
+
+// comprobar si es el nombre completo de un comando sin recortar ['ban'] -> sí; ['add'] -> no (es additem)
+function isFullName(words: string[]): boolean {
+  const last = words.length - 1
+  return KNOWN_COMMANDS.some(
+    (known) =>
+      known[last] === words[last] && words.every((word, index) => known[index]?.startsWith(word)),
   )
 }

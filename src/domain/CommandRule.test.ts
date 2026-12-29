@@ -78,4 +78,9 @@ describe('matchesSearch', () => {
     expect(matches('bananero', 'ban account kaelor')).toBe(false)
     expect(matches('appear', 'app kaelor')).toBe(true)
   })
+
+  it('does not treat a complete command as an abbreviation of a longer one', () => {
+    expect(matches('baninfo account', 'ban account kaelor')).toBe(false)
+    expect(matches('additem', 'add 49426')).toBe(true)
+  })
 })
