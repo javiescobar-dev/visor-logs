@@ -54,10 +54,12 @@ export function SummaryPanel({
         {/* Plegado: los contadores en una sola línea */}
         {!open && (
           <span className="flex flex-wrap gap-x-4 font-normal">
-            <span className="text-slate-400">{number(total)} entradas</span>
-            <span className="text-rose-300">{number(byClassification.alert)} alertas</span>
-            <span className="text-amber-300">{number(byClassification.highlight)} inusuales</span>
-            <span className="text-sky-300">{number(errorCount)} errores</span>
+            <span className="text-slate-400">{counted(total, 'entrada')}</span>
+            <span className="text-rose-300">{counted(byClassification.alert, 'alerta')}</span>
+            <span className="text-amber-300">
+              {counted(byClassification.highlight, 'inusual', 'inusuales')}
+            </span>
+            <span className="text-sky-300">{counted(errorCount, 'error', 'errores')}</span>
           </span>
         )}
       </button>
@@ -141,4 +143,9 @@ function KpiCard({
       <span className="block text-xs">{detail}</span>
     </button>
   )
+}
+
+// 1 → "1 error"; 1234 → "1.234 errores"
+function counted(value: number, singular: string, plural = `${singular}s`): string {
+  return `${number(value)} ${value === 1 ? singular : plural}`
 }
