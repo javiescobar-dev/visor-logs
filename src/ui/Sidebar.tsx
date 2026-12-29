@@ -1,11 +1,4 @@
-import {
-  PanelLeftClose,
-  PanelLeftOpen,
-  ScrollText,
-  ShieldCheck,
-  SlidersHorizontal,
-  X,
-} from 'lucide-react'
+import { PanelLeftClose, PanelLeftOpen, ScrollText, ShieldCheck, X } from 'lucide-react'
 import { useState } from 'react'
 import type { AccountActivity } from '../domain/gmActivity'
 import { GmList } from './GmList'
@@ -66,13 +59,6 @@ export function Sidebar({ open, onClose, gmActivity, selectedGm, onGmChange }: S
         >
           <ScrollText size={18} className="shrink-0" />
           {!collapsed && 'Auditoría'}
-        </span>
-        <span
-          title="Configuración de Perfiles"
-          className="flex h-10 items-center gap-2.5 whitespace-nowrap rounded px-2.5 text-slate-400"
-        >
-          <SlidersHorizontal size={18} className="shrink-0" />
-          {!collapsed && 'Perfiles'}
         </span>
       </nav>
       {gmActivity.length > 0 && (
