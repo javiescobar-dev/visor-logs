@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react'
 import type { AuditSummary } from '../domain/AuditSummary'
 import type { Classification } from '../domain/GmProfile'
 import { ActivityChart } from './ActivityChart'
+import { Collapsible } from './Collapsible'
 import type { DailyActivity } from '../domain/dailyActivity'
 
 interface SummaryPanelProps {
@@ -48,12 +49,12 @@ export function SummaryPanel({
       >
         <ChevronDown
           size={16}
-          className={`shrink-0 text-slate-400 transition-transform ${open ? '' : '-rotate-90'}`}
+          className={`shrink-0 text-slate-400 transition-transform duration-300 ${open ? '' : '-rotate-90'}`}
         />
         Resumen
         {/* Plegado: los contadores en una sola línea */}
         {!open && (
-          <span className="flex flex-wrap gap-x-4 font-normal">
+          <span className="flex animate-fade-in flex-wrap gap-x-4 font-normal">
             <span className="text-slate-400">{counted(total, 'entrada')}</span>
             <span className="text-rose-300">{counted(byClassification.alert, 'alerta')}</span>
             <span className="text-amber-300">
@@ -64,8 +65,8 @@ export function SummaryPanel({
         )}
       </button>
 
-      {open && (
-        <div id="summary-content" className="px-4 pb-4">
+      <Collapsible open={open} id="summary-content">
+        <div className="px-4 pb-4">
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <KpiCard
               label="Entradas"
@@ -104,7 +105,7 @@ export function SummaryPanel({
           </div>
           <ActivityChart activity={activity} />
         </div>
-      )}
+      </Collapsible>
     </section>
   )
 }

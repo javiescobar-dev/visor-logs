@@ -4,6 +4,7 @@ import type { AccountActivity } from '../domain/gmActivity'
 import { GmList } from './GmList'
 import type { GmSelection } from './gmSelection'
 import { Logo } from './Logo'
+import { sidebarText } from './styles'
 import { ThemePicker } from './ThemePicker'
 
 const LOCAL_FIRST_TEXT = 'Los logs se leen en tu navegador y no se suben a ningún servidor.'
@@ -19,16 +20,17 @@ interface SidebarProps {
 export function Sidebar({ open, onClose, gmActivity, selectedGm, onGmChange }: SidebarProps) {
   const [collapsedByUser, setCollapsed] = useState(false)
   const collapsed = collapsedByUser && !open // abierto por encima, siempre se ve completo
+  const textClass = sidebarText(collapsed)
 
   return (
     <aside
-      className={`${open ? 'flex' : 'hidden'} fixed inset-y-0 left-0 z-20 w-72 flex-col lg:static lg:flex ${collapsed ? 'lg:w-16' : 'lg:w-60'} shrink-0 overflow-hidden border-r border-slate-800 bg-slate-900 p-3 transition-[width] duration-200`}
+      className={`${open ? '' : 'invisible -translate-x-full'} fixed inset-y-0 left-0 z-20 flex w-72 flex-col lg:visible lg:static lg:translate-none ${collapsed ? 'lg:w-16' : 'lg:w-60'} shrink-0 overflow-hidden border-r border-slate-800 bg-slate-900 p-3 transition-[width,translate,visibility] duration-300 ease-out`}
     >
       <div className="flex items-center gap-2.5 px-1 pb-4">
         <Logo className="size-7 shrink-0" />
-        {!collapsed && (
-          <h1 className="whitespace-nowrap text-base font-bold text-slate-100">Visor de Logs GM</h1>
-        )}
+        <h1 className={`whitespace-nowrap text-base font-bold text-slate-100 ${textClass}`}>
+          Visor de Logs GM
+        </h1>
         <button
           onClick={onClose}
           aria-label="Cerrar menú"
@@ -41,6 +43,7 @@ export function Sidebar({ open, onClose, gmActivity, selectedGm, onGmChange }: S
       <button
         onClick={() => setCollapsed((current) => !current)}
         title={collapsed ? 'Expandir menú' : 'Contraer menú'}
+        aria-label={collapsed ? 'Expandir menú' : 'Contraer menú'}
         className="mb-2 hidden h-9 items-center gap-2.5 rounded px-2.5 text-sm text-slate-400 hover:bg-slate-800 hover:text-slate-200 lg:flex"
       >
         {collapsed ? (
@@ -48,7 +51,7 @@ export function Sidebar({ open, onClose, gmActivity, selectedGm, onGmChange }: S
         ) : (
           <PanelLeftClose size={18} className="shrink-0" />
         )}
-        {!collapsed && 'Contraer'}
+        <span className={textClass}>Contraer</span>
       </button>
 
       <nav className="flex flex-col gap-1 text-sm">
@@ -58,7 +61,7 @@ export function Sidebar({ open, onClose, gmActivity, selectedGm, onGmChange }: S
           className="flex h-10 items-center gap-2.5 whitespace-nowrap rounded bg-slate-800 px-2.5 font-medium text-sky-100"
         >
           <ScrollText size={18} className="shrink-0" />
-          {!collapsed && 'Auditoría'}
+          <span className={textClass}>Auditoría</span>
         </span>
       </nav>
       {gmActivity.length > 0 && (
@@ -75,11 +78,10 @@ export function Sidebar({ open, onClose, gmActivity, selectedGm, onGmChange }: S
         className="flex gap-2 p-2.5 text-xs leading-snug text-slate-400"
       >
         <ShieldCheck size={16} className="mt-px shrink-0 text-emerald-300/80" />
-        {!collapsed && (
-          <p>
-            <span className="text-slate-300">Procesado local.</span> {LOCAL_FIRST_TEXT}
-          </p>
-        )}
+        {/* Ancho mínimo fijo: el texto no cambia de líneas mientras el panel se estrecha */}
+        <p className={`min-w-42 flex-1 ${textClass}`}>
+          <span className="text-slate-300">Procesado local.</span> {LOCAL_FIRST_TEXT}
+        </p>
       </div>
     </aside>
   )

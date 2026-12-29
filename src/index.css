@@ -16,6 +16,16 @@
   /* Fondo de inputs y selects, y barras del gráfico: aparte porque el tema claro los cambia */
   --color-control: var(--color-slate-800);
   --color-bar: var(--color-slate-500);
+
+  /* Apariciones suaves: clases animate-fade-in y animate-fade-in-late (espera 150 ms) */
+  --animate-fade-in: fade-in 200ms ease-out;
+  --animate-fade-in-late: fade-in 200ms ease-out 150ms both;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
 }
 
 /* Color de acento de la app: un solo sitio para cambiarlo.
@@ -35,6 +45,13 @@
   * {
     scrollbar-width: thin;
     scrollbar-color: var(--color-slate-700) transparent;
+  }
+
+  /* Si el sistema pide menos movimiento, plegar y desplegar es inmediato */
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition-duration: 0s !important;
+    }
   }
 
   :focus-visible {

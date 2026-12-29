@@ -1,6 +1,8 @@
 import type { AccountActivity, CharacterActivity } from '../domain/gmActivity'
+import { Collapsible } from './Collapsible'
 import { GmAvatar } from './GmAvatar'
 import type { GmSelection } from './gmSelection'
+import { sidebarText } from './styles'
 
 const MAX_CHARACTERS = 10
 
@@ -14,11 +16,11 @@ interface GmListProps {
 export function GmList({ activity, selected, collapsed, onChange }: GmListProps) {
   return (
     <section className="mt-5 flex min-h-0 flex-1 flex-col">
-      {!collapsed && (
-        <h2 className="shrink-0 whitespace-nowrap px-2.5 pb-2 text-xs uppercase tracking-wider text-slate-400">
-          GMs en el rango
-        </h2>
-      )}
+      <h2
+        className={`shrink-0 whitespace-nowrap px-2.5 pb-2 text-xs uppercase tracking-wider text-slate-400 ${sidebarText(collapsed)}`}
+      >
+        GMs en el rango
+      </h2>
       <ul className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overflow-x-hidden text-sm">
         {activity.map((gm) => (
           <AccountItem
@@ -64,44 +66,44 @@ function AccountItem({ gm, selected, collapsed, onChange }: AccountItemProps) {
         }`}
       >
         <GmAvatar name={mainName} account={account} className="size-7 text-xs" />
-        {!collapsed && (
-          <span className="min-w-0 flex-1">
-            <span className="flex items-baseline gap-2">
-              <span className="min-w-0 flex-1 truncate text-slate-200">{mainName}</span>
-              <span className="text-xs text-slate-400">{gm.total.toLocaleString('es-ES')}</span>
-            </span>
-            <span className="flex items-baseline gap-2 text-xs">
-              <span className="min-w-0 flex-1 truncate text-slate-400">
-                {account} · {characters.length.toLocaleString('es-ES')} pers.
-              </span>
-              {gm.alerts > 0 && (
-                <span className="shrink-0 text-rose-300">
-                  {gm.alerts.toLocaleString('es-ES')} {gm.alerts === 1 ? 'alerta' : 'alertas'}
-                </span>
-              )}
-            </span>
+        <span className={`min-w-0 flex-1 ${sidebarText(collapsed)}`}>
+          <span className="flex items-baseline gap-2">
+            <span className="min-w-0 flex-1 truncate text-slate-200">{mainName}</span>
+            <span className="text-xs text-slate-400">{gm.total.toLocaleString('es-ES')}</span>
           </span>
-        )}
+          <span className="flex items-baseline gap-2 text-xs">
+            <span className="min-w-0 flex-1 truncate text-slate-400">
+              {account} · {characters.length.toLocaleString('es-ES')} pers.
+            </span>
+            {gm.alerts > 0 && (
+              <span className="shrink-0 text-rose-300">
+                {gm.alerts.toLocaleString('es-ES')} {gm.alerts === 1 ? 'alerta' : 'alertas'}
+              </span>
+            )}
+          </span>
+        </span>
       </button>
 
-      {selected && !collapsed && characters.length > 1 && (
-        <ul className="my-1 ml-5 border-l border-slate-700 pl-2">
-          {visible.map((character) => (
-            <CharacterItem
-              key={character.name}
-              character={character}
-              isSelected={selected.character === character.name}
-              onToggle={(isSelected) =>
-                onChange({ account, character: isSelected ? null : character.name })
-              }
-            />
-          ))}
-          {hiddenCount > 0 && (
-            <li className="px-2 py-1 text-xs text-slate-400">
-              y {hiddenCount.toLocaleString('es-ES')} más
-            </li>
-          )}
-        </ul>
+      {selected && characters.length > 1 && (
+        <Collapsible open={!collapsed}>
+          <ul className="my-1 ml-5 border-l border-slate-700 pl-2">
+            {visible.map((character) => (
+              <CharacterItem
+                key={character.name}
+                character={character}
+                isSelected={selected.character === character.name}
+                onToggle={(isSelected) =>
+                  onChange({ account, character: isSelected ? null : character.name })
+                }
+              />
+            ))}
+            {hiddenCount > 0 && (
+              <li className="px-2 py-1 text-xs text-slate-400">
+                y {hiddenCount.toLocaleString('es-ES')} más
+              </li>
+            )}
+          </ul>
+        </Collapsible>
       )}
     </li>
   )

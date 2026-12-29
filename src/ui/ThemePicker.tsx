@@ -21,9 +21,10 @@ export function ThemePicker({ collapsed }: { collapsed: boolean }) {
   }
 
   return (
-    <div className="mt-auto shrink-0 px-2.5 pt-3">
+    // key: al pasar de fila a columna se crea de nuevo y aparece con animate-fade-in
+    <div key={String(collapsed)} className="mt-auto shrink-0 animate-fade-in px-2.5 pt-3">
       {!collapsed && (
-        <p className="mb-2 text-xs text-slate-400">
+        <p className="mb-2 whitespace-nowrap text-xs text-slate-400">
           Tema: <span className="text-slate-300">{THEME_OPTIONS[selected].label}</span>
         </p>
       )}
