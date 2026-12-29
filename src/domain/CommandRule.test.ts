@@ -73,4 +73,9 @@ describe('matchesSearch', () => {
   it('finds nothing with an empty search', () => {
     expect(matches('', 'quest add')).toBe(false)
   })
+
+  it('only treats a log word as an abbreviation of a real command', () => {
+    expect(matches('bananero', 'ban account kaelor')).toBe(false)
+    expect(matches('appear', 'app kaelor')).toBe(true)
+  })
 })

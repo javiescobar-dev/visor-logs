@@ -1,3 +1,5 @@
+import { KNOWN_COMMANDS } from './knownCommands'
+
 // Normaliza un texto a palabras: minúsculas, sin '.' inicial. '' → []
 export function toWords(text: string): string[] {
   const cleanText = text.toLowerCase().trim().replace(/^\.+/, '')
@@ -31,7 +33,17 @@ export function matchesSearch(queryWords: string[], textWords: string[]): boolea
     // first check in case of numeric word, should match exactly
     if (/^\d+$/.test(textWord)) return textWord === queryWord
 
-    // otherwise, check if start with that words
-    return queryWord.startsWith(textWord) || textWord.startsWith(queryWord)
+    // otherwise, check if search start with that words
+    if (textWord.startsWith(queryWord)) return true
+
+    // log entry abbreviates the search term, if the search term is a command
+    return queryWord.startsWith(textWord) && isCommandStart(queryWords.slice(0, index + 1))
   })
+}
+
+// comprobar si un comando real empieza por la palabra abreviada ['quest', 'ad'] -> sí; ['bananero'] -> no
+function isCommandStart(words: string[]): boolean {
+  return KNOWN_COMMANDS.some((known) =>
+    words.every((word, index) => known[index]?.startsWith(word)),
+  )
 }
