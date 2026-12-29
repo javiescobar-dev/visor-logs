@@ -1,12 +1,10 @@
-import { MULTIWORD_COMMANDS } from './knownCommands'
+import { KNOWN_COMMANDS } from './knownCommands'
 
 export type TokenKind = 'command' | 'number' | 'duration' | 'text'
 
 export type CommandToken =
   { kind: TokenKind; text: string } | { kind: 'link'; text: string; color: string }
 
-// 'ban account' -> ['ban', 'account']. Leemos de la lista de comandos separados por espacios
-const KNOWN_COMMANDS = MULTIWORD_COMMANDS.map((command) => command.split(' '))
 const NUMBER = /^-?\d+(\.\d+)?$/
 const DURATION = /^(\d+[dhms])+$/
 // Un enlace completo (aunque tenga espacios) o, si no, una palabra normal
