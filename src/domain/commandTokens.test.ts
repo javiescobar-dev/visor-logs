@@ -37,9 +37,10 @@ describe('tokenizeCommand', () => {
     ])
   })
 
-  it('limits the command to three words', () => {
+  it('leaves the message out the command', () => {
     expect(tokenizeCommand('npc say hola amigos mios')).toEqual([
-      { kind: 'command', text: '.npc say hola' },
+      { kind: 'command', text: '.npc say' },
+      { kind: 'text', text: 'hola' },
       { kind: 'text', text: 'amigos' },
       { kind: 'text', text: 'mios' },
     ])
@@ -86,5 +87,26 @@ describe('tokenizeCommand', () => {
     ]
     expect(tokenizeCommand('quest complete 24579')).toEqual(expected) // logs nuevos
     expect(tokenizeCommand('.quest complete 24579')).toEqual(expected) // logs antiguos
+  })
+
+  it('does not mistake a lowercase name for part of the command', () => {
+    expect(tokenizeCommand('unban account kaelor')).toEqual([
+      { kind: 'command', text: '.unban account' },
+      { kind: 'text', text: 'kaelor' },
+    ])
+  })
+
+  it('recognizes abbreviated commands', () => {
+    expect(tokenizeCommand('unban char kaelor')).toEqual([
+      { kind: 'command', text: '.unban char' },
+      { kind: 'text', text: 'kaelor' },
+    ])
+  })
+
+  it('recognizes commands written in uppercase', () => {
+    expect(tokenizeCommand('UNBAN ACCOUNT KAELOR4')).toEqual([
+      { kind: 'command', text: '.UNBAN ACCOUNT' },
+      { kind: 'text', text: 'KAELOR4' },
+    ])
   })
 })
