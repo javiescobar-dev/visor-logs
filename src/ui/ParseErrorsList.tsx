@@ -1,5 +1,14 @@
-import type { ParseError } from '../application/ParseLogFileUseCase'
+import type { ParseError, ParseErrorReason } from '../application/ParseLogFileUseCase'
 import { CopyButton } from './CopyButton'
+
+const REASON_LABELS: Record<ParseErrorReason, string> = {
+  'Invalid date': 'La fecha no es válida',
+  'Missing command': 'No contiene ningún comando',
+  'Invalid GM information': 'La información GM no es válida',
+  'Invalid position information': 'La información de la posición no es válida',
+  'Invalid target information': 'La información del objetivo no es válida',
+  'Unknown target type': 'Tipo de objetivo desconocido',
+}
 
 interface ParseErrorsListProps {
   errors: ParseError[]
@@ -40,7 +49,7 @@ function ErrorCard({ error }: { error: ParseError }) {
         <CopyButton text={error.rawLine} />
       </div>
       <div className="bg-slate-950 p-3">
-        <p className="mb-1.5 text-xs text-sky-300">{error.reason}</p>
+        <p className="mb-1.5 text-xs text-sky-300">{REASON_LABELS[error.reason]}</p>
         <pre className="whitespace-pre-wrap break-all font-mono text-xs leading-relaxed text-slate-400">
           {error.rawLine}
         </pre>

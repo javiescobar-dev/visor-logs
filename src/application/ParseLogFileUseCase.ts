@@ -4,7 +4,7 @@ export interface ParseError {
   source: string
   lineNumber: number
   rawLine: string
-  reason: string
+  reason: ParseErrorReason
 }
 
 export interface ParseResult {
@@ -12,8 +12,16 @@ export interface ParseResult {
   errors: ParseError[]
 }
 
+export type ParseErrorReason =
+  | 'Invalid date'
+  | 'Missing command'
+  | 'Invalid GM information'
+  | 'Invalid position information'
+  | 'Invalid target information'
+  | 'Unknown target type'
+
 type LineResult = { ok: true; entry: LogEntry } | { ok: false; error: ParseError }
-type OriginResult = { ok: true; origin: CommandOrigin } | { ok: false; reason: string }
+type OriginResult = { ok: true; origin: CommandOrigin } | { ok: false; reason: ParseErrorReason }
 
 const GM_PATTERN =
   /\[Player: (?<name>.+?) \(GUID Full: (?<guidFull>0x[0-9a-f]+) Type: Player Low: (?<guidLow>\d+)\) \(Account: (?<account>\d+)\)/
@@ -110,7 +118,12 @@ export class ParseLogFileUseCase {
     return { ok: true, entry }
   }
 
-  private fail(source: string, line: string, lineNumber: number, reason: string): LineResult {
+  private fail(
+    source: string,
+    line: string,
+    lineNumber: number,
+    reason: ParseErrorReason,
+  ): LineResult {
     return { ok: false, error: { source, lineNumber, rawLine: line, reason } }
   }
 
