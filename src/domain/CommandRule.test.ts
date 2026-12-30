@@ -83,4 +83,9 @@ describe('matchesSearch', () => {
     expect(matches('baninfo account', 'ban account kaelor')).toBe(false)
     expect(matches('additem', 'add 49426')).toBe(true)
   })
+
+  it('reads a game link as a single word', () => {
+    const link = '|cffa335ee|hitem:47303:0|h[elección de la muerte]|h|r'
+    expect(toWords(`additem ${link} -2`)).toEqual(['additem', link, '-2'])
+  })
 })

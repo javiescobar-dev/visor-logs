@@ -1,3 +1,4 @@
+import { splitWords } from './CommandRule'
 import { KNOWN_COMMANDS } from './knownCommands'
 
 export type TokenKind = 'command' | 'number' | 'duration' | 'text'
@@ -7,13 +8,11 @@ export type CommandToken =
 
 const NUMBER = /^-?\d+(\.\d+)?$/
 const DURATION = /^(\d+[dhms])+$/
-// Un enlace completo (aunque tenga espacios) o, si no, una palabra normal
-const WORDS = /\|c[0-9a-f]{8}\|H[^|]+\|h\[.+?\]\|h\|r|\S+/gi
 // El mismo enlace, capturando entre paréntesis el color y el nombre
 const GAME_LINK = /^\|c[0-9a-f]{2}([0-9a-f]{6})\|H[^|]+\|h\[(.+?)\]\|h\|r$/i
 
 export function tokenizeCommand(commandText: string): CommandToken[] {
-  const words: string[] = commandText.replace(/^\.+/, '').match(WORDS) ?? []
+  const words = splitWords(commandText)
   const end = countCommandWords(words)
 
   const command = words.slice(0, end).join(' ')

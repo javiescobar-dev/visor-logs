@@ -1,9 +1,11 @@
 import { KNOWN_COMMANDS } from './knownCommands'
 
+// Un enlace completo (aunque tenga espacios) o, si no, una palabra normal
+const WORDS = /\|c[0-9a-f]{8}\|H[^|]+\|h\[.+?\]\|h\|r|\S+/gi
+
 // Normaliza un texto a palabras: minúsculas, sin '.' inicial. '' → []
 export function toWords(text: string): string[] {
-  const cleanText = text.toLowerCase().trim().replace(/^\.+/, '')
-  return cleanText === '' ? [] : cleanText.split(/\s+/)
+  return splitWords(text.toLowerCase())
 }
 
 // Compara palabras ya normalizadas
@@ -59,4 +61,9 @@ function isFullName(words: string[]): boolean {
     (known) =>
       known[last] === words[last] && words.every((word, index) => known[index]?.startsWith(word)),
   )
+}
+
+// Separa en palabras, sin el '.' inicial
+export function splitWords(text: string): string[] {
+  return text.trim().replace(/^\.+/, '').match(WORDS) ?? []
 }
