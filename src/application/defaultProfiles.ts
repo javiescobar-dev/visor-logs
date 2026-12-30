@@ -3,10 +3,11 @@ import type { GmProfile } from '../domain/GmProfile'
 // Perfiles predefinidos, derivados del análisis de los logs reales por rol (dic. 2026).
 // Las reglas usan el nombre canónico de TrinityCore: las abreviaturas las resuelve matchesCommand.
 
-// Los 25 objetos más entregados en eventos (cubren el 89 % de las entregas reales)
+// Objetos que se entregan como premio en los eventos
 const EVENT_PRIZE_ITEMS = [
   45047, 49426, 38233, 45706, 4156, 35504, 38466, 46779, 4166, 4151, 43489, 34478, 48124, 43572,
-  4149, 53641, 4157, 4142, 11027, 4158, 23769, 34499, 35223, 4155, 23771,
+  4149, 53641, 4157, 4142, 11027, 4158, 23769, 34499, 35223, 4155, 23771, 38577, 4154, 44982, 4145,
+  48116, 4146, 25886, 44792, 23162,
 ]
 
 const COMMON_NOISE = ['gm', 'help', 'commands', 'lookup']
@@ -79,6 +80,8 @@ export const DEFAULT_PROFILES: GmProfile[] = [
       'modify speed',
       'modify scale',
       'cooldown',
+      'go',
+      'recall',
       ...EVENT_PRIZE_ITEMS.map((id) => `additem ${id}`),
     ],
     unusualCommands: ['lookup player', 'additem * -*'],
