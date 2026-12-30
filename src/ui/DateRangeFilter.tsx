@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
 import { controlClass } from './styles'
+import { useDraft } from './useDraft'
 
 export type RangePreset = '30' | '90' | 'all' | 'custom'
 
@@ -57,20 +57,9 @@ interface DateInputProps {
   onChange: (value: string) => void
 }
 
-// Guarda lo que se va escribiendo y solo avisa al dejar de escribir: mientras se teclea el año,
-// 0002, 0020 y 0202 también son fechas válidas, y filtrar con cada una frenaba la escritura
+// Mientras se teclea el año, 0002, 0020 y 0202 también son fechas válidas: por eso se espera
 function DateInput({ label, value, onChange }: DateInputProps) {
-  const [draft, setDraft] = useState(value)
-  const timer = useRef<number | undefined>(undefined)
-
-  // Si el campo desaparece (se elige otro rango), se cancela el aviso pendiente
-  useEffect(() => () => window.clearTimeout(timer.current), [])
-
-  function handleChange(text: string) {
-    setDraft(text)
-    window.clearTimeout(timer.current)
-    timer.current = window.setTimeout(() => onChange(text), TYPING_PAUSE_MS)
-  }
+  const [draft, changeDraft] = useDraft(value, onChange, TYPING_PAUSE_MS)
 
   return (
     <input
@@ -78,7 +67,7 @@ function DateInput({ label, value, onChange }: DateInputProps) {
       aria-label={label}
       title={`${label} (hora del log)`}
       value={draft}
-      onChange={(event) => handleChange(event.target.value)}
+      onChange={(event) => changeDraft(event.target.value)}
       className={`${controlClass} w-full sm:w-auto`}
     />
   )

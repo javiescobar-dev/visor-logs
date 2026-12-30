@@ -1,4 +1,4 @@
-import { useDeferredValue, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import type { ParseResult } from '../application/ParseLogFileUseCase'
 import { applyProfileRules, parseLogFiles } from './composition'
@@ -12,10 +12,11 @@ import { filterEntries } from '../application/filterEntries'
 import { SummaryPanel } from './SummaryPanel'
 import { ParseErrorsList } from './ParseErrorsList'
 import { parseFromInput, parseToInput, toDateInputValue } from './parseDateInput'
-import { Menu, MousePointerClick, Search, Upload, X } from 'lucide-react'
+import { Menu, MousePointerClick, Upload, X } from 'lucide-react'
 import { rangeStart } from '../application/rangeStart'
 import { Notice, type NoticeData } from './Notice'
 import { DateRangeFilter, type RangePreset } from './DateRangeFilter'
+import { SearchInput } from './SearchInput'
 import { controlClass } from './styles'
 import { countByAccount } from '../domain/gmActivity'
 import { LoadingOverlay } from './LoadingOverlay'
@@ -45,8 +46,6 @@ function App() {
   const [panel, setPanel] = useState<DetailsPanel>({ kind: 'none' })
   const [classificationFilter, setClassificationFilter] = useState<Classification | null>(null)
   const [searchText, setSearchText] = useState('')
-  // Copia que React actualiza con menos prioridad: filtrar no frena la escritura en el buscador
-  const deferredSearchText = useDeferredValue(searchText)
   const [loadingFiles, setLoadingFiles] = useState(0) // cuántos ficheros se están leyendo; 0 = ninguno
   const [isDragging, setIsDragging] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -70,13 +69,13 @@ function App() {
     () =>
       filterEntries(classified, {
         classification: null,
-        text: deferredSearchText,
+        text: searchText,
         account: null,
         character: null,
         from: parseFromInput(fromText),
         to: parseToInput(toText),
       }),
-    [classified, deferredSearchText, fromText, toText],
+    [classified, searchText, fromText, toText],
   )
   const gmActivity = useMemo(() => countByAccount(baseEntries), [baseEntries])
   const scopedEntries = useMemo(
@@ -240,19 +239,7 @@ function App() {
 
           {/* Fila 2: filtros */}
           <div className="flex flex-wrap items-center gap-2">
-            <label
-              className={`${controlClass} flex w-full items-center sm:w-auto sm:min-w-48 sm:flex-1 gap-2 text-slate-400 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent-400`}
-            >
-              <Search size={16} className="shrink-0" />
-              <input
-                type="search"
-                aria-label="Buscar"
-                value={searchText}
-                onChange={(event) => setSearchText(event.target.value)}
-                placeholder="Buscar comando, acción o GM…"
-                className="min-w-0 flex-1 bg-transparent text-slate-200 outline-none placeholder:text-slate-500"
-              />
-            </label>
+            <SearchInput value={searchText} onChange={setSearchText} />
             <GmFilter activity={gmActivity} selected={gmFilter} onChange={setGmFilter} />
             <DateRangeFilter
               preset={rangePreset}
