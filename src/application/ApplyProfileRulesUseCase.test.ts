@@ -120,4 +120,14 @@ describe('ApplyProfileRulesUseCase', () => {
     expect(useCase.execute([entry], strict)).toEqual([{ entry, classification: 'alert' }])
     expect(useCase.execute([entry], relaxed)).toEqual([{ entry, classification: 'normal' }])
   })
+
+  it('lowers an alert to highlight when the command removes items', () => {
+    const profile: GmProfile = { ...EMPTY_PROFILE, sensitiveCommands: ['additem'] }
+    const given = commandEntry('additem 49426 5')
+    const removed = commandEntry('additem 49426 -5')
+    expect(useCase.execute([given, removed], profile)).toEqual([
+      { entry: given, classification: 'alert' },
+      { entry: removed, classification: 'highlight' },
+    ])
+  })
 })

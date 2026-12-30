@@ -1,6 +1,7 @@
 import type { LogEntry } from '../domain/LogEntry'
 import type { GmProfile, ClassifiedEntry, Classification } from '../domain/GmProfile'
 import { matchesWords, toWords } from '../domain/CommandRule'
+import { removesItem } from '../domain/itemCommand'
 
 interface CompiledRules {
   sensitive: string[][]
@@ -42,10 +43,16 @@ export class ApplyProfileRulesUseCase {
     const common = this.bestMatch(rules.common, words)
 
     const best = Math.max(sensitive, noise, common)
-    if (best === 0) return 'highlight' // ninguna regla encaja
-    if (sensitive === best) return 'alert' // en caso de empate, el orden de siempre decide
-    if (noise === best) return 'noise'
-    return 'normal'
+    let classification: Classification = 'normal'
+    if (best === 0)
+      classification = 'highlight' // ninguna regla encaja
+    else if (sensitive === best)
+      classification = 'alert' // en caso de empate, el orden de siempre decide
+    else if (noise === best) classification = 'noise'
+
+    if (classification === 'alert' && removesItem(commandText)) classification = 'highlight' // tratamiento especial para additem, en negativo es inusual, positivo alerta
+
+    return classification
   }
 
   private bestMatch(rules: string[][], words: string[]): number {
