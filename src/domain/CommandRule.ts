@@ -13,10 +13,13 @@ export function matchesWords(ruleWords: string[], textWords: string[]): boolean 
   if (ruleWords.length === 0) return false
   return ruleWords.every((ruleWord, index) => {
     const textWord = textWords[index]
-    // first check in case of numeric word, should match exactly
-    if (textWord !== undefined && /^\d+$/.test(textWord)) return textWord === ruleWord
+    if (textWord === undefined) return false
+    // in case of ends with *, check if it match with previous text
+    if (ruleWord.endsWith('*')) return textWord.startsWith(ruleWord.slice(0, -1))
+    // check in case of numeric word, should match exactly
+    if (/^\d+$/.test(textWord)) return textWord === ruleWord
     // otherwise, check if start with that words
-    return textWord !== undefined && ruleWord.startsWith(textWord)
+    return ruleWord.startsWith(textWord)
   })
 }
 

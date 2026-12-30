@@ -88,4 +88,10 @@ describe('matchesSearch', () => {
     const link = '|cffa335ee|hitem:47303:0|h[elección de la muerte]|h|r'
     expect(toWords(`additem ${link} -2`)).toEqual(['additem', link, '-2'])
   })
+
+  it('accepts * as a wildcard at the end of a rule word', () => {
+    expect(matchesCommand('additem * -*', 'add 49426 -5')).toBe(true)
+    expect(matchesCommand('additem * -*', 'additem 49426 5')).toBe(false)
+    expect(matchesCommand('additem * -*', 'additem 49426')).toBe(false)
+  })
 })
