@@ -8,6 +8,7 @@ const EMPTY_PROFILE: GmProfile = {
   name: 'Test',
   noiseCommands: [],
   commonCommands: [],
+  unusualCommands: [],
   sensitiveCommands: [],
 }
 
@@ -121,8 +122,12 @@ describe('ApplyProfileRulesUseCase', () => {
     expect(useCase.execute([entry], relaxed)).toEqual([{ entry, classification: 'normal' }])
   })
 
-  it('lowers an alert to highlight when the command removes items', () => {
-    const profile: GmProfile = { ...EMPTY_PROFILE, sensitiveCommands: ['additem'] }
+  it('lets a more specific unusual rule lower an alert', () => {
+    const profile: GmProfile = {
+      ...EMPTY_PROFILE,
+      sensitiveCommands: ['additem'],
+      unusualCommands: ['additem * -*'],
+    }
     const given = commandEntry('additem 49426 5')
     const removed = commandEntry('additem 49426 -5')
     expect(useCase.execute([given, removed], profile)).toEqual([

@@ -9,25 +9,7 @@ const EVENT_PRIZE_ITEMS = [
   4149, 53641, 4157, 4142, 11027, 4158, 23769, 34499, 35223, 4155, 23771,
 ]
 
-// Sin 'lookup player': busca datos personales (IP, correo), así que no es ruido
-const COMMON_NOISE = [
-  'gm',
-  'help',
-  'commands',
-  'lookup area',
-  'lookup creature',
-  'lookup event',
-  'lookup faction',
-  'lookup item',
-  'lookup map',
-  'lookup object',
-  'lookup quest',
-  'lookup skill',
-  'lookup spell',
-  'lookup taxinode',
-  'lookup tele',
-  'lookup title',
-]
+const COMMON_NOISE = ['gm', 'help', 'commands', 'lookup']
 
 const ALWAYS_SENSITIVE = [
   'ban',
@@ -73,6 +55,7 @@ export const DEFAULT_PROFILES: GmProfile[] = [
       'modify speed',
       'reset talents',
     ],
+    unusualCommands: ['lookup player', 'additem * -*'],
     sensitiveCommands: [...ALWAYS_SENSITIVE, 'additem', 'modify money', 'damage', 'die'],
   },
   {
@@ -98,6 +81,7 @@ export const DEFAULT_PROFILES: GmProfile[] = [
       'cooldown',
       ...EVENT_PRIZE_ITEMS.map((id) => `additem ${id}`),
     ],
+    unusualCommands: ['lookup player', 'additem * -*'],
     sensitiveCommands: [...ALWAYS_SENSITIVE, 'additem', 'modify money', 'damage'],
   },
   {
@@ -124,6 +108,7 @@ export const DEFAULT_PROFILES: GmProfile[] = [
       'cast',
       'npc info',
     ],
+    unusualCommands: ['lookup player'],
     sensitiveCommands: [...ALWAYS_SENSITIVE],
   },
   {
@@ -153,6 +138,7 @@ export const DEFAULT_PROFILES: GmProfile[] = [
       'group',
       'lookup player',
     ],
+    unusualCommands: [],
     sensitiveCommands: [...ALWAYS_SENSITIVE, 'modify money'],
   },
 ]

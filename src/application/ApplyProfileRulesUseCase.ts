@@ -1,10 +1,10 @@
 import type { LogEntry } from '../domain/LogEntry'
 import type { GmProfile, ClassifiedEntry, Classification } from '../domain/GmProfile'
 import { matchesWords, toWords } from '../domain/CommandRule'
-import { removesItem } from '../domain/itemCommand'
 
 interface CompiledRules {
   sensitive: string[][]
+  unusual: string[][]
   noise: string[][]
   common: string[][]
 }
@@ -13,6 +13,7 @@ export class ApplyProfileRulesUseCase {
   execute(entries: LogEntry[], profile: GmProfile): ClassifiedEntry[] {
     const rules: CompiledRules = {
       sensitive: profile.sensitiveCommands.map(toWords),
+      unusual: profile.unusualCommands.map(toWords),
       noise: profile.noiseCommands.map(toWords),
       common: profile.commonCommands.map(toWords),
     }
@@ -41,18 +42,14 @@ export class ApplyProfileRulesUseCase {
     const sensitive = this.bestMatch(rules.sensitive, words)
     const noise = this.bestMatch(rules.noise, words)
     const common = this.bestMatch(rules.common, words)
+    const unusual = this.bestMatch(rules.unusual, words)
 
-    const best = Math.max(sensitive, noise, common)
-    let classification: Classification = 'normal'
-    if (best === 0)
-      classification = 'highlight' // ninguna regla encaja
-    else if (sensitive === best)
-      classification = 'alert' // en caso de empate, el orden de siempre decide
-    else if (noise === best) classification = 'noise'
-
-    if (classification === 'alert' && removesItem(commandText)) classification = 'highlight' // tratamiento especial para additem, en negativo es inusual, positivo alerta
-
-    return classification
+    const best = Math.max(sensitive, unusual, noise, common)
+    if (best === 0) return 'highlight' // ninguna regla encaja
+    if (sensitive === best) return 'alert' // en caso de empate, decide este orden
+    if (unusual === best) return 'highlight'
+    if (noise === best) return 'noise'
+    return 'normal'
   }
 
   private bestMatch(rules: string[][], words: string[]): number {

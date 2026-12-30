@@ -7,6 +7,7 @@ export interface GmProfile {
   name: string
   noiseCommands: string[]
   commonCommands: string[]
+  unusualCommands: string[]
   sensitiveCommands: string[]
 }
 
