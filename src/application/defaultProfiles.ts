@@ -9,20 +9,48 @@ const EVENT_PRIZE_ITEMS = [
   4149, 53641, 4157, 4142, 11027, 4158, 23769, 34499, 35223, 4155, 23771,
 ]
 
-const GM_MODE_NOISE = ['gm visible', 'gm fly', 'gm on', 'gm off']
+// Sin 'lookup player': busca datos personales (IP, correo), así que no es ruido
+const COMMON_NOISE = [
+  'gm',
+  'help',
+  'commands',
+  'lookup area',
+  'lookup creature',
+  'lookup event',
+  'lookup faction',
+  'lookup item',
+  'lookup map',
+  'lookup object',
+  'lookup quest',
+  'lookup skill',
+  'lookup spell',
+  'lookup taxinode',
+  'lookup tele',
+  'lookup title',
+]
 
-const ALWAYS_SENSITIVE = ['ban', 'character changeaccount', 'send money', 'send items']
+const ALWAYS_SENSITIVE = [
+  'ban',
+  'character changeaccount',
+  'send money',
+  'send items',
+  'account delete',
+  'account set',
+  'rbac',
+  'pdump',
+  'character erase',
+]
 
 export const DEFAULT_PROFILES: GmProfile[] = [
   {
     id: 'support',
     name: 'Asistencia',
     noiseCommands: [
-      ...GM_MODE_NOISE,
+      ...COMMON_NOISE,
       'ticket viewid',
       'ticket list',
       'ticket onlinelist',
-      'lookup',
+      'npc info',
     ],
     commonCommands: [
       'ticket response',
@@ -38,13 +66,19 @@ export const DEFAULT_PROFILES: GmProfile[] = [
       'quest remove',
       'quest reward',
       'reset stats',
+      'pinfo',
+      'baninfo',
+      'go',
+      'unaura',
+      'modify speed',
+      'reset talents',
     ],
     sensitiveCommands: [...ALWAYS_SENSITIVE, 'additem', 'modify money', 'damage', 'die'],
   },
   {
     id: 'events',
     name: 'Eventos',
-    noiseCommands: [...GM_MODE_NOISE, 'gm chat'],
+    noiseCommands: [...COMMON_NOISE],
     commonCommands: [
       'morph',
       'demorph',
@@ -69,7 +103,7 @@ export const DEFAULT_PROFILES: GmProfile[] = [
   {
     id: 'tester',
     name: 'Tester',
-    noiseCommands: [...GM_MODE_NOISE, 'damage', 'lookup', 'cooldown'],
+    noiseCommands: [...COMMON_NOISE, 'damage', 'cooldown'],
     commonCommands: [
       'modify',
       'additem',
@@ -95,7 +129,7 @@ export const DEFAULT_PROFILES: GmProfile[] = [
   {
     id: 'admin',
     name: 'Administración',
-    noiseCommands: [...GM_MODE_NOISE, 'damage', 'server info', 'lookup', 'pinfo', 'npc info'],
+    noiseCommands: [...COMMON_NOISE, 'damage', 'server info', 'pinfo', 'npc info'],
     commonCommands: [
       'cast',
       'modify',
@@ -117,7 +151,8 @@ export const DEFAULT_PROFILES: GmProfile[] = [
       'server',
       'instance',
       'group',
+      'lookup player',
     ],
-    sensitiveCommands: [...ALWAYS_SENSITIVE],
+    sensitiveCommands: [...ALWAYS_SENSITIVE, 'modify money'],
   },
 ]
