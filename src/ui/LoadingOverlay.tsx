@@ -7,7 +7,10 @@ export function LoadingOverlay({ fileCount }: { fileCount: number }) {
       role="status"
       className="absolute inset-0 z-30 flex animate-fade-in-late flex-col items-center justify-center gap-3 bg-slate-950/80 text-slate-200"
     >
-      <LoaderCircle size={40} className="animate-spin text-accent-300" />
+      {/* Gira el div y no el SVG: así lo anima la gráfica y no se para mientras se leen los logs */}
+      <div className="animate-spin text-accent-300 will-change-transform">
+        <LoaderCircle size={40} />
+      </div>
       <p className="text-lg">
         {fileCount === 1 ? 'Leyendo el fichero…' : `Leyendo ${fileCount} ficheros…`}
       </p>
