@@ -44,6 +44,13 @@ export function EntryTable({ entries, selectedEntry, onSelect }: EntryTableProps
   // El virtualizador recuerda las alturas: al cambiar de formato hay que pedirle que las recalcule
   useEffect(() => virtualizer.measure(), [virtualizer, rowHeight])
 
+  // Mantiene a la vista la fila seleccionada, venga de donde venga la selección
+  useEffect(() => {
+    if (selectedEntry === null) return
+    const index = entries.findIndex((row) => row.entry === selectedEntry)
+    if (index !== -1) virtualizer.scrollToIndex(index)
+  }, [virtualizer, entries, selectedEntry])
+
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const delta = KEY_DELTAS[event.key]
     if (delta === undefined) return // otra tecla: no es asunto nuestro
@@ -52,9 +59,7 @@ export function EntryTable({ entries, selectedEntry, onSelect }: EntryTableProps
     const current = entries.findIndex((row) => row.entry === selectedEntry)
     const index = nextIndex(current, delta, entries.length)
     const row = entries[index]
-    if (!row) return
-
-    onSelect(row.entry)
+    if (row) onSelect(row.entry)
     virtualizer.scrollToIndex(index)
   }
 
