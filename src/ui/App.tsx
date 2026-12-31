@@ -46,6 +46,7 @@ function App() {
   const [panel, setPanel] = useState<DetailsPanel>({ kind: 'none' })
   const [classificationFilter, setClassificationFilter] = useState<Classification[]>([])
   const [searchText, setSearchText] = useState('')
+  const [searchInputKey, setSearchInputKey] = useState(0) // al cambiar, el buscador se crea de nuevo, vacío
   const [loadingFiles, setLoadingFiles] = useState(0) // cuántos ficheros se están leyendo; 0 = ninguno
   const [isDragging, setIsDragging] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -109,6 +110,10 @@ function App() {
     [scopedEntries, classificationFilter],
   )
   const dailyActivity = useMemo(() => countByDay(scopedEntries), [scopedEntries])
+  const isSelectedHidden = useMemo(
+    () => selectedEntry !== null && !visibleEntries.some((c) => c.entry === selectedEntry),
+    [visibleEntries, selectedEntry],
+  )
   const context = useMemo(
     () => (result && selectedEntry ? gmContext(result.entries, selectedEntry, CONTEXT_RADIUS) : []),
     [result, selectedEntry],
@@ -159,6 +164,14 @@ function App() {
           ? current.filter((c) => c !== classification) // estaba: se quita
           : [...current, classification], // no estaba: se añade
     )
+  }
+
+  function clearFilters() {
+    setClassificationFilter([])
+    setGmFilter(null)
+    setSearchText('')
+    setSearchInputKey((key) => key + 1)
+    applyRangePreset('all', []) // 'all' no mira las entradas
   }
 
   function applyRangePreset(preset: RangePreset, entries: LogEntry[]) {
@@ -244,7 +257,7 @@ function App() {
 
           {/* Fila 2: filtros */}
           <div className="flex flex-wrap items-center gap-2">
-            <SearchInput value={searchText} onChange={setSearchText} />
+            <SearchInput key={searchInputKey} value={searchText} onChange={setSearchText} />
             <GmFilter activity={gmActivity} selected={gmFilter} onChange={setGmFilter} />
             <DateRangeFilter
               preset={rangePreset}
@@ -323,7 +336,9 @@ function App() {
               entry={panel.entry}
               classification={selectedClassification}
               context={context}
+              isHidden={isSelectedHidden}
               onSelect={(entry) => setPanel({ kind: 'entry', entry })}
+              onShowInTable={clearFilters}
             />
           )}
           {panel.kind === 'errors' && <ParseErrorsList errors={result?.errors ?? []} />}

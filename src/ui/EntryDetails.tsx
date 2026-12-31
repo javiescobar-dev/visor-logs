@@ -14,10 +14,19 @@ interface EntryDetailsProps {
   entry: LogEntry
   classification: Classification | null
   context: LogEntry[]
+  isHidden: boolean // los filtros la dejan fuera de la tabla
   onSelect: (entry: LogEntry) => void
+  onShowInTable: () => void
 }
 
-export function EntryDetails({ entry, classification, context, onSelect }: EntryDetailsProps) {
+export function EntryDetails({
+  entry,
+  classification,
+  context,
+  isHidden,
+  onSelect,
+  onShowInTable,
+}: EntryDetailsProps) {
   const entryKey = `${entry.source}:${entry.lineNumber}`
 
   return (
@@ -40,6 +49,19 @@ export function EntryDetails({ entry, classification, context, onSelect }: Entry
           </span>
         )}
       </div>
+
+      {isHidden && (
+        <div className="flex animate-fade-in items-center justify-between gap-3 rounded border border-slate-700 px-3 py-2 text-xs text-slate-400">
+          Oculta por los filtros
+          <button
+            onClick={onShowInTable}
+            title="Quita todos los filtros"
+            className="shrink-0 text-accent-300 hover:text-accent-200"
+          >
+            Ver en la tabla
+          </button>
+        </div>
+      )}
 
       {/* Qué: el comando o la acción, destacado */}
       <div className="rounded bg-slate-950/60 px-3 py-2.5">

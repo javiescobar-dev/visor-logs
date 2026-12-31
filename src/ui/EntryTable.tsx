@@ -60,7 +60,6 @@ export function EntryTable({ entries, selectedEntry, onSelect }: EntryTableProps
     const index = nextIndex(current, delta, entries.length)
     const row = entries[index]
     if (row) onSelect(row.entry)
-    virtualizer.scrollToIndex(index)
   }
 
   return (
