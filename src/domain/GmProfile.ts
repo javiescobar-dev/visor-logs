@@ -9,6 +9,7 @@ export interface GmProfile {
   commonCommands: string[]
   unusualCommands: string[]
   sensitiveCommands: string[]
+  commonActions: string[] // acciones del servidor, como salen en el log
 }
 
 export interface ClassifiedEntry {

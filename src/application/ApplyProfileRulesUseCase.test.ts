@@ -10,6 +10,7 @@ const EMPTY_PROFILE: GmProfile = {
   commonCommands: [],
   unusualCommands: [],
   sensitiveCommands: [],
+  commonActions: [],
 }
 
 describe('ApplyProfileRulesUseCase', () => {
@@ -133,6 +134,17 @@ describe('ApplyProfileRulesUseCase', () => {
     expect(useCase.execute([given, removed], profile)).toEqual([
       { entry: given, classification: 'alert' },
       { entry: removed, classification: 'highlight' },
+    ])
+  })
+  it('classifies as normal the actions listed in the profile', () => {
+    const profile: GmProfile = { ...EMPTY_PROFILE, commonActions: ['changed ownership'] }
+    const ownership = actionEntry(
+      'changed ownership of player Thrandor from account 1 to account 2',
+    )
+    const mail = actionEntry('mail money: 50000 to: Thrandor (Account: 512999)')
+    expect(useCase.execute([ownership, mail], profile)).toEqual([
+      { entry: ownership, classification: 'normal' },
+      { entry: mail, classification: 'highlight' },
     ])
   })
 })

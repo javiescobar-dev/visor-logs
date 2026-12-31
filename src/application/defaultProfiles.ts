@@ -9,9 +9,8 @@ const EVENT_PRIZE_ITEMS = [
   4149, 53641, 4157, 4142, 11027, 4158, 23769, 34499, 35223, 4155, 23771, 38577, 4154, 44982, 4145,
   48116, 4146, 25886, 44792, 23162,
 ]
-
 const COMMON_NOISE = ['gm', 'help', 'commands', 'lookup']
-
+const COMMON_ACTIONS = ['changed ownership']
 const ALWAYS_SENSITIVE = [
   'ban',
   'character changeaccount',
@@ -58,6 +57,7 @@ export const DEFAULT_PROFILES: GmProfile[] = [
     ],
     unusualCommands: ['lookup player', 'additem * -*'],
     sensitiveCommands: [...ALWAYS_SENSITIVE, 'additem', 'modify money', 'damage', 'die'],
+    commonActions: COMMON_ACTIONS,
   },
   {
     id: 'events',
@@ -86,6 +86,7 @@ export const DEFAULT_PROFILES: GmProfile[] = [
     ],
     unusualCommands: ['lookup player', 'additem * -*'],
     sensitiveCommands: [...ALWAYS_SENSITIVE, 'additem', 'modify money', 'damage'],
+    commonActions: COMMON_ACTIONS,
   },
   {
     id: 'tester',
@@ -133,6 +134,7 @@ export const DEFAULT_PROFILES: GmProfile[] = [
     ],
     unusualCommands: ['lookup player'],
     sensitiveCommands: [...ALWAYS_SENSITIVE],
+    commonActions: COMMON_ACTIONS,
   },
   {
     id: 'admin',
@@ -214,5 +216,6 @@ export const DEFAULT_PROFILES: GmProfile[] = [
     ],
     unusualCommands: [],
     sensitiveCommands: [...ALWAYS_SENSITIVE, 'modify money'],
+    commonActions: COMMON_ACTIONS,
   },
 ]

@@ -7,6 +7,7 @@ interface CompiledRules {
   unusual: string[][]
   noise: string[][]
   common: string[][]
+  commonActions: string[][]
 }
 
 export class ApplyProfileRulesUseCase {
@@ -16,6 +17,7 @@ export class ApplyProfileRulesUseCase {
       unusual: profile.unusualCommands.map(toWords),
       noise: profile.noiseCommands.map(toWords),
       common: profile.commonCommands.map(toWords),
+      commonActions: profile.commonActions.map(toWords),
     }
     const cache = new Map<string, Classification>()
     return entries.map((entry) => ({ entry, classification: this.classify(entry, rules, cache) }))
@@ -27,7 +29,9 @@ export class ApplyProfileRulesUseCase {
     cache: Map<string, Classification>,
   ): Classification {
     if (entry.kind !== 'command') {
-      return 'highlight'
+      return this.bestMatch(rules.commonActions, toWords(entry.actionText)) === 0
+        ? 'highlight'
+        : 'normal'
     }
     const cached = cache.get(entry.commandText)
     if (cached !== undefined) return cached
