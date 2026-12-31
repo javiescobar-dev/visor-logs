@@ -72,9 +72,9 @@ export function SummaryPanel({
             <KpiCard
               label="Entradas"
               value={number(total)}
-              detail={activeFilter === null ? 'en el rango' : 'ver todas'}
+              detail={activeFilter.length === 0 ? 'en el rango' : 'ver todas'}
               className="border-slate-800 bg-slate-950/40 text-slate-400"
-              pressed={activeFilter === null}
+              pressed={activeFilter.length === 0}
               onClick={onClearFilter}
             />
             <KpiCard
