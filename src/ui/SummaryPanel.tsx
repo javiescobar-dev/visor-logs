@@ -9,7 +9,7 @@ import type { DailyActivity } from '../domain/dailyActivity'
 interface SummaryPanelProps {
   summary: AuditSummary
   errorCount: number
-  activeFilter: Classification | null
+  activeFilter: Classification[]
   activity: DailyActivity[]
   onToggleFilter: (classification: Classification) => void
   onClearFilter: () => void
@@ -83,7 +83,7 @@ export function SummaryPanel({
               detail={`${percentOf(byClassification.alert, total)} del total`}
               className="border-rose-900/60 bg-rose-950/30 text-rose-300"
               activeClassName="ring-1 ring-rose-300"
-              pressed={activeFilter === 'alert'}
+              pressed={activeFilter.includes('alert')}
               onClick={() => onToggleFilter('alert')}
             />
             <KpiCard
@@ -92,7 +92,7 @@ export function SummaryPanel({
               detail={`${percentOf(byClassification.highlight, total)} del total`}
               className="border-amber-900/60 bg-amber-950/30 text-amber-300"
               activeClassName="ring-1 ring-amber-300"
-              pressed={activeFilter === 'highlight'}
+              pressed={activeFilter.includes('highlight')}
               onClick={() => onToggleFilter('highlight')}
             />
             <KpiCard

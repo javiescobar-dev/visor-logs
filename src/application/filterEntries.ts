@@ -4,7 +4,7 @@ import type { Classification, ClassifiedEntry } from '../domain/GmProfile'
 import { actionLabel } from './actionLabel'
 
 export interface EntryFilter {
-  classification: Classification | null // null = sin filtrar por clasificación
+  classifications: Classification[] // [] = sin filtrar por clasificación
   text: string // '' = sin filtro
   account: number | null // null = todas las cuentas
   character: string | null // null = todos los personajes
@@ -33,7 +33,7 @@ export function filterEntries(entries: ClassifiedEntry[], filter: EntryFilter): 
 }
 
 function matchesClassification(c: ClassifiedEntry, filter: EntryFilter): boolean {
-  return filter.classification === null || c.classification === filter.classification
+  return filter.classifications.length === 0 || filter.classifications.includes(c.classification)
 }
 
 function matchesText(c: ClassifiedEntry, query: TextQuery): boolean {

@@ -44,7 +44,7 @@ function App() {
   const [result, setResult] = useState<ParseResult | null>(null)
   const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null)
   const [panel, setPanel] = useState<DetailsPanel>({ kind: 'none' })
-  const [classificationFilter, setClassificationFilter] = useState<Classification | null>(null)
+  const [classificationFilter, setClassificationFilter] = useState<Classification[]>([])
   const [searchText, setSearchText] = useState('')
   const [loadingFiles, setLoadingFiles] = useState(0) // cuántos ficheros se están leyendo; 0 = ninguno
   const [isDragging, setIsDragging] = useState(false)
@@ -68,7 +68,7 @@ function App() {
   const baseEntries = useMemo(
     () =>
       filterEntries(classified, {
-        classification: null,
+        classifications: [],
         text: searchText,
         account: null,
         character: null,
@@ -81,7 +81,7 @@ function App() {
   const scopedEntries = useMemo(
     () =>
       filterEntries(baseEntries, {
-        classification: null,
+        classifications: [],
         text: '',
         account: gmFilter?.account ?? null,
         character: gmFilter?.character ?? null,
@@ -99,7 +99,7 @@ function App() {
   const visibleEntries = useMemo(
     () =>
       filterEntries(scopedEntries, {
-        classification: classificationFilter,
+        classifications: classificationFilter,
         text: '',
         account: null,
         character: null,
@@ -153,7 +153,12 @@ function App() {
   }
 
   function toggleClassificationFilter(classification: Classification) {
-    setClassificationFilter((current) => (current === classification ? null : classification))
+    setClassificationFilter(
+      (current) =>
+        current.includes(classification)
+          ? current.filter((c) => c !== classification) // estaba: se quita
+          : [...current, classification], // no estaba: se añade
+    )
   }
 
   function applyRangePreset(preset: RangePreset, entries: LogEntry[]) {
@@ -265,7 +270,7 @@ function App() {
             activeFilter={classificationFilter}
             activity={dailyActivity}
             onToggleFilter={toggleClassificationFilter}
-            onClearFilter={() => setClassificationFilter(null)}
+            onClearFilter={() => setClassificationFilter([])}
             onShowErrors={() => setPanel({ kind: 'errors' })}
           />
         )}

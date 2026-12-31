@@ -5,7 +5,7 @@ import { filterEntries, type EntryFilter } from './filterEntries'
 
 describe('filterEntries', () => {
   const NO_FILTER: EntryFilter = {
-    classification: null,
+    classifications: [],
     text: '',
     account: null,
     character: null,
@@ -27,7 +27,7 @@ describe('filterEntries', () => {
   })
 
   it('returns only the entries with the selected classification', () => {
-    expect(filterEntries(entries, { ...NO_FILTER, classification: 'alert' })).toEqual([
+    expect(filterEntries(entries, { ...NO_FILTER, classifications: ['alert'] })).toEqual([
       entries[0],
       entries[2],
       entries[4],
@@ -65,7 +65,7 @@ describe('filterEntries', () => {
 
   it('combines text and classification criteria', () => {
     expect(
-      filterEntries(entries, { ...NO_FILTER, classification: 'alert', text: 'velkaris' }),
+      filterEntries(entries, { ...NO_FILTER, classifications: ['alert'], text: 'velkaris' }),
     ).toEqual([entries[4]])
   })
 
@@ -160,5 +160,13 @@ describe('filterEntries', () => {
       classification: 'highlight',
     }
     expect(filterEntries([mail], { ...NO_FILTER, text: '.' })).toEqual([])
+  })
+
+  it('returns the entries with any of the selected classifications', () => {
+    const result = filterEntries(entries, {
+      ...NO_FILTER,
+      classifications: ['alert', 'highlight'],
+    })
+    expect(result.map((c) => c.classification)).toEqual(['alert', 'alert', 'highlight', 'alert'])
   })
 })
