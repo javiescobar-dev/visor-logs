@@ -1,9 +1,10 @@
 import { ChevronDown } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { goToPositionCommand } from '../domain/goCommand'
 import type { Classification } from '../domain/GmProfile'
 import type { LogEntry, Position, Target } from '../domain/LogEntry'
 import { CLASSIFICATION_BADGES } from './classificationStyles'
+import { Collapsible } from './Collapsible'
 import { CopyButton } from './CopyButton'
 import { GmAvatar } from './GmAvatar'
 import { formatTimestamp } from './formatTimestamp'
@@ -152,7 +153,7 @@ function InfoTile({ label, value }: { label: string; value: string }) {
 }
 
 // Fila que muestra un resumen en una línea y se despliega al pulsarla.
-// <details>/<summary> son nativos: accesibles con teclado y sin estado de React.
+// No usa <details> porque el navegador lo abre de golpe; Collapsible lo anima.
 function ExpandableRow({
   label,
   summary,
@@ -162,18 +163,28 @@ function ExpandableRow({
   summary: string
   children: ReactNode
 }) {
+  const [open, setOpen] = useState(false)
+  const contentId = useId()
+
   return (
-    <details className="group rounded bg-slate-950/60">
-      <summary className="flex min-h-10 cursor-pointer list-none items-center gap-3 rounded px-3 hover:bg-slate-800/50 [&::-webkit-details-marker]:hidden">
+    <div className="rounded bg-slate-950/60">
+      <button
+        onClick={() => setOpen((current) => !current)}
+        aria-expanded={open}
+        aria-controls={contentId}
+        className="flex min-h-10 w-full items-center gap-3 rounded px-3 text-left hover:bg-slate-800/50"
+      >
         <span className="w-16 shrink-0 text-xs text-slate-400">{label}</span>
         <span className="min-w-0 flex-1 truncate text-slate-200">{summary}</span>
         <ChevronDown
           size={14}
-          className="shrink-0 text-slate-400 transition-transform group-open:rotate-180"
+          className={`shrink-0 text-slate-400 transition-transform duration-300 ${open ? 'rotate-180' : ''}`}
         />
-      </summary>
-      <div className="px-3 pb-3 pt-1">{children}</div>
-    </details>
+      </button>
+      <Collapsible open={open} id={contentId}>
+        <div className="px-3 pb-3 pt-1">{children}</div>
+      </Collapsible>
+    </div>
   )
 }
 
