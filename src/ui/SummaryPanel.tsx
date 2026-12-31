@@ -66,7 +66,8 @@ export function SummaryPanel({
       </button>
 
       <Collapsible open={open} id="summary-content">
-        <div className="px-4 pb-4">
+        {/* pt-1: sitio para el borde de la tarjeta elegida; Collapsible recorta lo que sobresale */}
+        <div className="px-4 pb-4 pt-1">
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <KpiCard
               label="Entradas"
