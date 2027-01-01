@@ -2,6 +2,13 @@ import { describe, it, expect } from 'vitest'
 import { actionEntry, commandEntry } from '../testing/fixtures'
 import { findTicketReplies } from './ticketReplies'
 
+function by(account: number, minute: number, commandText: string) {
+  return commandEntry(commandText, {
+    gm: { name: '', guidFull: null, guidLow: null, account },
+    timestamp: new Date(2026, 0, 1, 10, minute),
+  })
+}
+
 describe('findTicketReplies', () => {
   it('reads the ticket number and the text of a reply', () => {
     const reply = commandEntry('ticket response append 1234 Hola, ya está resuelto.')
@@ -49,5 +56,29 @@ describe('findTicketReplies', () => {
     const second = commandEntry('ticket response append 5678 Buenas')
 
     expect(findTicketReplies([first, second])).toHaveLength(2)
+  })
+
+  it('keeps replies of different accounts apart', () => {
+    const first = by(1, 0, 'ticket response append 1234 Hola')
+    const second = by(2, 0, 'ticket response append 1234 Buenas')
+
+    expect(findTicketReplies([first, second])).toHaveLength(2)
+  })
+
+  it('starts a new reply after ten minutes', () => {
+    const first = by(1, 0, 'ticket response append 1234 Hola')
+    const second = by(1, 10, 'ticket response append 1234 Buenas')
+
+    expect(findTicketReplies([first, second])).toHaveLength(2)
+  })
+
+  it('counts the ten minutes from the last line, not from the first', () => {
+    const entries = [
+      by(1, 0, 'ticket response append 1234 uno'),
+      by(1, 8, 'ticket response append 1234  dos'),
+      by(1, 16, 'ticket response append 1234  tres'),
+    ]
+
+    expect(findTicketReplies(entries)).toHaveLength(1)
   })
 })
