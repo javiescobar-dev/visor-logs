@@ -26,4 +26,28 @@ describe('findTicketReplies', () => {
 
     expect(findTicketReplies(entries)).toEqual([])
   })
+
+  it('joins the lines of the same ticket', () => {
+    const first = commandEntry('ticket response append 1234 Hola, ya está resu')
+    const other = commandEntry('ticket list')
+    const second = commandEntry('ticket response append 1234 elto.')
+
+    expect(findTicketReplies([first, other, second])).toEqual([
+      { ticketId: 1234, text: 'Hola, ya está resuelto.', entries: [first, second] },
+    ])
+  })
+
+  it('keeps the space at the start of the next line', () => {
+    const first = commandEntry('ticket response append 1234 Hola, ya está')
+    const second = commandEntry('ticket response append 1234  resuelto.') // dos espacios
+
+    expect(findTicketReplies([first, second])[0]?.text).toBe('Hola, ya está resuelto.')
+  })
+
+  it('keeps different tickets apart', () => {
+    const first = commandEntry('ticket response append 1234 Hola')
+    const second = commandEntry('ticket response append 5678 Buenas')
+
+    expect(findTicketReplies([first, second])).toHaveLength(2)
+  })
 })

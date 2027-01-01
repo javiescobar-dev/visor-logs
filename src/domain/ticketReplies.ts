@@ -1,6 +1,6 @@
 import type { CommandEntry, LogEntry } from './LogEntry'
 
-const TICKET_REPLY = /^\.?ticket\s+response\s+append\s+(\d+)\s+(.+)$/i
+const TICKET_REPLY = /^\.?ticket\s+response\s+append\s+(\d+)\s(.+)$/i
 
 export interface TicketReply {
   ticketId: number
@@ -10,10 +10,20 @@ export interface TicketReply {
 
 export function findTicketReplies(entries: LogEntry[]): TicketReply[] {
   const replies: TicketReply[] = []
+  const open = new Map<number, TicketReply>()
   for (const entry of entries) {
     if (entry.kind !== 'command') continue
     const reply = toTicketReply(entry)
-    if (reply !== null) replies.push(reply)
+    if (reply !== null) {
+      const existing = open.get(reply.ticketId) // al modificarlo, se modifica también en el array replies (mismo objeto)
+      if (existing) {
+        existing.text += reply.text
+        existing.entries.push(...reply.entries)
+      } else {
+        open.set(reply.ticketId, reply)
+        replies.push(reply)
+      }
+    }
   }
   return replies
 }
