@@ -8,9 +8,11 @@ const ROW_HEIGHT = 60 // dos líneas: quién y cuándo, y el principio de la res
 
 interface TicketListProps {
   replies: TicketReply[]
+  selected: TicketReply | null
+  onSelect: (reply: TicketReply) => void
 }
 
-export function TicketList({ replies }: TicketListProps) {
+export function TicketList({ replies, selected, onSelect }: TicketListProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
   // eslint-disable-next-line react-hooks/incompatible-library -- limitación conocida de TanStack Virtual; la virtualización ya es la optimización
   const virtualizer = useVirtualizer({
@@ -34,7 +36,8 @@ export function TicketList({ replies }: TicketListProps) {
           return (
             <div
               key={`${first.source}:${first.lineNumber}`}
-              className="absolute left-0 flex w-full items-center gap-3 border-b border-slate-800 px-3 text-sm"
+              onClick={() => onSelect(reply)}
+              className={`absolute left-0 flex w-full cursor-pointer items-center gap-3 border-b border-slate-800 px-3 text-sm ${reply === selected ? 'bg-slate-800 ring-2 ring-inset ring-accent-300' : 'hover:bg-slate-900'}`}
               style={{ height: ROW_HEIGHT, transform: `translateY(${item.start}px)` }}
             >
               <GmAvatar
