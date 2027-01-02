@@ -28,6 +28,7 @@ import { DEFAULT_PROFILES } from '../application/defaultProfiles'
 import { SECTION_TITLES, type Section } from './section'
 import { findTicketReplies } from '../domain/ticketReplies'
 import { TicketsView } from './TicketsView'
+import { filterReplies } from '../application/filterReplies'
 
 type DetailsPanel =
   | { kind: 'none' } // nada seleccionado
@@ -122,7 +123,18 @@ function App() {
     () => (result && selectedEntry ? gmContext(result.entries, selectedEntry, CONTEXT_RADIUS) : []),
     [result, selectedEntry],
   )
-  const replies = useMemo(() => (result ? findTicketReplies(result.entries) : []), [result])
+  const allReplies = useMemo(() => (result ? findTicketReplies(result.entries) : []), [result])
+  const replies = useMemo(
+    () =>
+      filterReplies(allReplies, {
+        text: searchText,
+        account: gmFilter?.account ?? null,
+        character: gmFilter?.character ?? null,
+        from: parseFromInput(fromText),
+        to: parseToInput(toText),
+      }),
+    [allReplies, searchText, gmFilter, fromText, toText],
+  )
 
   async function loadFiles(files: File[]) {
     if (loadingFiles > 0) return // ya hay una carga en marcha

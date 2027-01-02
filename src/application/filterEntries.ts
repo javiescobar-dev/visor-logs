@@ -3,6 +3,7 @@ import { parseGameAction } from '../domain/gameAction'
 import type { Classification, ClassifiedEntry } from '../domain/GmProfile'
 import { actionLabel } from './actionLabel'
 import { matchesScope, type EntryScope } from './entryScope'
+import { plainText } from './plainText'
 
 export interface EntryFilter extends EntryScope {
   classifications: Classification[] // [] = sin filtrar por clasificación
@@ -48,11 +49,4 @@ function matchesAction(actionText: string, words: string[]): boolean {
   if (words.length === 0) return false // every() de una lista vacía es true
   const text = plainText(`${actionLabel(parseGameAction(actionText))} ${actionText}`)
   return words.every((word) => text.includes(word))
-}
-
-function plainText(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
 }
