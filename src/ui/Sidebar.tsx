@@ -22,7 +22,7 @@ interface SidebarProps {
 
 const SECTIONS = [
   { id: 'audit', Icon: ScrollText },
-  { id: 'tickets', Icon: Ticket, title: 'Tickets' },
+  { id: 'tickets', Icon: Ticket },
 ] as const // valores literales: 'audit', no un string cualquiera
 
 export function Sidebar({

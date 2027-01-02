@@ -2,14 +2,11 @@ import { matchesSearch, toWords } from '../domain/CommandRule'
 import { parseGameAction } from '../domain/gameAction'
 import type { Classification, ClassifiedEntry } from '../domain/GmProfile'
 import { actionLabel } from './actionLabel'
+import { matchesScope, type EntryScope } from './entryScope'
 
-export interface EntryFilter {
+export interface EntryFilter extends EntryScope {
   classifications: Classification[] // [] = sin filtrar por clasificación
   text: string // '' = sin filtro
-  account: number | null // null = todas las cuentas
-  character: string | null // null = todos los personajes
-  from: Date | null // null = sin limite
-  to: Date | null
 }
 
 interface TextQuery {
@@ -24,11 +21,7 @@ export function filterEntries(entries: ClassifiedEntry[], filter: EntryFilter): 
   }
   return entries.filter(
     (c) =>
-      matchesClassification(c, filter) &&
-      matchesDateRange(c, filter) &&
-      matchesCharacter(c, filter) &&
-      matchesAccount(c, filter) &&
-      matchesText(c, query),
+      matchesClassification(c, filter) && matchesScope(c.entry, filter) && matchesText(c, query),
   )
 }
 
@@ -49,21 +42,6 @@ function matchesText(c: ClassifiedEntry, query: TextQuery): boolean {
       c.entry.commandText.toLowerCase().includes(query.text) ||
       matchesSearch(query.words, toWords(c.entry.commandText))
     )
-}
-
-function matchesDateRange(c: ClassifiedEntry, filter: EntryFilter): boolean {
-  const time = c.entry.timestamp.getTime()
-  if (filter.from !== null && time < filter.from.getTime()) return false
-  if (filter.to !== null && time > filter.to.getTime()) return false
-  return true
-}
-
-function matchesCharacter(c: ClassifiedEntry, filter: EntryFilter): boolean {
-  return filter.character === null || c.entry.gm.name === filter.character
-}
-
-function matchesAccount(c: ClassifiedEntry, filter: EntryFilter): boolean {
-  return filter.account === null || c.entry.gm.account === filter.account
 }
 
 function matchesAction(actionText: string, words: string[]): boolean {
