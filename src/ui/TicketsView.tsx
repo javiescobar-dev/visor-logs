@@ -1,4 +1,6 @@
+import { repliesToText } from '../application/repliesToText'
 import type { TicketReply } from '../domain/ticketReplies'
+import { CopyButton } from './CopyButton'
 import { TicketList } from './TicketList'
 
 interface TicketsViewProps {
@@ -20,6 +22,7 @@ export function TicketsView({ replies }: TicketsViewProps) {
         <p className="text-sm text-slate-400">
           {replies.length.toLocaleString('es')} {replies.length === 1 ? 'respuesta' : 'respuestas'}
         </p>
+        <CopyButton text={repliesToText(replies)} label="Copiar respuestas" />
       </div>
       <TicketList replies={replies} />
     </div>

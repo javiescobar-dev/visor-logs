@@ -7,13 +7,10 @@ export interface ReplyFilter extends EntryScope {
 }
 
 export function filterReplies(replies: TicketReply[], filter: ReplyFilter): TicketReply[] {
-  return replies.filter((c) => matchesFilter(c, filter))
-}
-
-function matchesFilter(reply: TicketReply, filter: ReplyFilter): boolean {
-  const filterText = plainText(filter.text).trim()
-  return (
-    reply.entries.some((entry) => matchesScope(entry, filter)) && matchesText(reply, filterText)
+  const text = plainText(filter.text).trim()
+  return replies.filter(
+    (reply) =>
+      reply.entries.some((entry) => matchesScope(entry, filter)) && matchesText(reply, text),
   )
 }
 
