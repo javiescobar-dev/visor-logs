@@ -25,6 +25,9 @@ import type { GmSelection } from './gmSelection'
 import { countByDay } from '../domain/dailyActivity'
 import { gmContext } from '../domain/gmContext'
 import { DEFAULT_PROFILES } from '../application/defaultProfiles'
+import { SECTION_TITLES, type Section } from './section'
+import { findTicketReplies } from '../domain/ticketReplies'
+import { TicketsView } from './TicketsView'
 
 type DetailsPanel =
   | { kind: 'none' } // nada seleccionado
@@ -55,6 +58,7 @@ function App() {
   const [notice, setNotice] = useState<NoticeData | null>(null)
   const [rangePreset, setRangePreset] = useState<RangePreset>('30')
   const [gmFilter, setGmFilter] = useState<GmSelection | null>(null)
+  const [section, setSection] = useState<Section>('audit')
 
   // valores calculados a partir del estado seleccionado
   const activeProfile =
@@ -118,6 +122,7 @@ function App() {
     () => (result && selectedEntry ? gmContext(result.entries, selectedEntry, CONTEXT_RADIUS) : []),
     [result, selectedEntry],
   )
+  const replies = useMemo(() => (result ? findTicketReplies(result.entries) : []), [result])
 
   async function loadFiles(files: File[]) {
     if (loadingFiles > 0) return // ya hay una carga en marcha
@@ -204,7 +209,12 @@ function App() {
         onClose={() => setIsMenuOpen(false)}
         gmActivity={gmActivity}
         selectedGm={gmFilter}
+        section={section}
         onGmChange={setGmFilter}
+        onSectionChange={(next) => {
+          setSection(next)
+          setIsMenuOpen(false)
+        }}
       />
       {/* Fondo oscurecido: tocar fuera del menú lo cierra */}
       {isMenuOpen && (
@@ -226,21 +236,23 @@ function App() {
             >
               <Menu size={20} />
             </button>
-            <h2 className="text-xl font-semibold text-slate-100">Auditoría</h2>
-            <label className="order-last flex w-full items-center gap-2 text-sm text-slate-400 sm:order-none sm:w-auto">
-              Perfil
-              <select
-                className={`${controlClass} min-w-0 flex-1`}
-                value={activeProfile?.id ?? ''}
-                onChange={(event) => setSelectedProfileId(event.target.value)}
-              >
-                {DEFAULT_PROFILES.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <h2 className="text-xl font-semibold text-slate-100">{SECTION_TITLES[section]}</h2>
+            {section === 'audit' && (
+              <label className="order-last flex w-full items-center gap-2 text-sm text-slate-400 sm:order-none sm:w-auto">
+                Perfil
+                <select
+                  className={`${controlClass} min-w-0 flex-1`}
+                  value={activeProfile?.id ?? ''}
+                  onChange={(event) => setSelectedProfileId(event.target.value)}
+                >
+                  {DEFAULT_PROFILES.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <label className="ml-auto flex h-9 cursor-pointer items-center gap-2 rounded border border-accent-400/30 bg-accent-400/15 px-3.5 text-sm font-medium text-accent-200 hover:bg-accent-400/25 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent-400">
               <Upload size={16} />
               Cargar logs
@@ -276,7 +288,7 @@ function App() {
           </div>
         </header>
         {notice && <Notice notice={notice} onClose={() => setNotice(null)} />}
-        {result && (
+        {result && section === 'audit' && (
           <SummaryPanel
             summary={summary}
             errorCount={result.errors.length}
@@ -296,6 +308,8 @@ function App() {
                 Todo se procesa en tu navegador: los logs no salen de tu equipo.
               </p>
             </div>
+          ) : section === 'tickets' ? (
+            <TicketsView replies={replies} />
           ) : visibleEntries.length === 0 ? (
             <p className="mt-8 text-center text-sm text-slate-500">
               Ninguna entrada coincide con los filtros actuales.
@@ -311,39 +325,41 @@ function App() {
       </main>
 
       {/* Derecha: columna fija en pantallas anchas (wide, en index.css); en el resto se abre por encima de la tabla */}
-      <aside
-        className={`${panel.kind === 'none' ? 'hidden' : 'flex'} fixed inset-y-0 right-0 z-10 w-full shrink-0 flex-col border-l border-slate-800 bg-slate-900 shadow-2xl sm:w-96 wide:static wide:flex wide:shadow-none`}
-      >
-        <div className="flex shrink-0 items-center border-b border-slate-800 p-4">
-          <h2 className="text-sm font-semibold text-slate-400">{PANEL_TITLES[panel.kind]}</h2>
-          <button
-            onClick={() => setPanel({ kind: 'none' })}
-            aria-label="Cerrar panel"
-            className="-my-2 -mr-2 ml-auto flex size-9 items-center justify-center rounded text-slate-400 hover:bg-slate-800 hover:text-slate-200 wide:hidden"
-          >
-            <X size={18} />
-          </button>
-        </div>
-        <div className="min-h-0 flex-1 overflow-auto p-4">
-          {panel.kind === 'none' && (
-            <div className="mt-12 flex flex-col items-center gap-2 text-center text-sm text-slate-500">
-              <MousePointerClick size={28} className="text-slate-600" />
-              Selecciona una fila para ver sus detalles.
-            </div>
-          )}
-          {panel.kind === 'entry' && (
-            <EntryDetails
-              entry={panel.entry}
-              classification={selectedClassification}
-              context={context}
-              isHidden={isSelectedHidden}
-              onSelect={(entry) => setPanel({ kind: 'entry', entry })}
-              onShowInTable={clearFilters}
-            />
-          )}
-          {panel.kind === 'errors' && <ParseErrorsList errors={result?.errors ?? []} />}
-        </div>
-      </aside>
+      {section === 'audit' && (
+        <aside
+          className={`${panel.kind === 'none' ? 'hidden' : 'flex'} fixed inset-y-0 right-0 z-10 w-full shrink-0 flex-col border-l border-slate-800 bg-slate-900 shadow-2xl sm:w-96 wide:static wide:flex wide:shadow-none`}
+        >
+          <div className="flex shrink-0 items-center border-b border-slate-800 p-4">
+            <h2 className="text-sm font-semibold text-slate-400">{PANEL_TITLES[panel.kind]}</h2>
+            <button
+              onClick={() => setPanel({ kind: 'none' })}
+              aria-label="Cerrar panel"
+              className="-my-2 -mr-2 ml-auto flex size-9 items-center justify-center rounded text-slate-400 hover:bg-slate-800 hover:text-slate-200 wide:hidden"
+            >
+              <X size={18} />
+            </button>
+          </div>
+          <div className="min-h-0 flex-1 overflow-auto p-4">
+            {panel.kind === 'none' && (
+              <div className="mt-12 flex flex-col items-center gap-2 text-center text-sm text-slate-500">
+                <MousePointerClick size={28} className="text-slate-600" />
+                Selecciona una fila para ver sus detalles.
+              </div>
+            )}
+            {panel.kind === 'entry' && (
+              <EntryDetails
+                entry={panel.entry}
+                classification={selectedClassification}
+                context={context}
+                isHidden={isSelectedHidden}
+                onSelect={(entry) => setPanel({ kind: 'entry', entry })}
+                onShowInTable={clearFilters}
+              />
+            )}
+            {panel.kind === 'errors' && <ParseErrorsList errors={result?.errors ?? []} />}
+          </div>
+        </aside>
+      )}
       {loadingFiles > 0 && <LoadingOverlay fileCount={loadingFiles} />}
       {isDragging && (
         <div

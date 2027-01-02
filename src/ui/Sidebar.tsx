@@ -1,4 +1,4 @@
-import { PanelLeftClose, PanelLeftOpen, ScrollText, ShieldCheck, X } from 'lucide-react'
+import { PanelLeftClose, PanelLeftOpen, ScrollText, ShieldCheck, Ticket, X } from 'lucide-react'
 import { useState } from 'react'
 import type { AccountActivity } from '../domain/gmActivity'
 import { GmList } from './GmList'
@@ -6,6 +6,7 @@ import type { GmSelection } from './gmSelection'
 import { Logo } from './Logo'
 import { sidebarText } from './styles'
 import { ThemePicker } from './ThemePicker'
+import { SECTION_TITLES, type Section } from './section'
 
 const LOCAL_FIRST_TEXT = 'Los logs se leen en tu navegador y no se suben a ningún servidor.'
 
@@ -14,10 +15,25 @@ interface SidebarProps {
   onClose: () => void
   gmActivity: AccountActivity[]
   selectedGm: GmSelection | null
+  section: Section
   onGmChange: (selection: GmSelection | null) => void
+  onSectionChange: (section: Section) => void
 }
 
-export function Sidebar({ open, onClose, gmActivity, selectedGm, onGmChange }: SidebarProps) {
+const SECTIONS = [
+  { id: 'audit', Icon: ScrollText },
+  { id: 'tickets', Icon: Ticket, title: 'Tickets' },
+] as const // valores literales: 'audit', no un string cualquiera
+
+export function Sidebar({
+  open,
+  onClose,
+  gmActivity,
+  selectedGm,
+  section,
+  onGmChange,
+  onSectionChange,
+}: SidebarProps) {
   const [collapsedByUser, setCollapsed] = useState(false)
   const collapsed = collapsedByUser && !open // abierto por encima, siempre se ve completo
   const textClass = sidebarText(collapsed)
@@ -55,14 +71,17 @@ export function Sidebar({ open, onClose, gmActivity, selectedGm, onGmChange }: S
       </button>
 
       <nav className="flex flex-col gap-1 text-sm">
-        <span
-          title="Auditoría de Logs"
-          aria-current="page"
-          className="flex h-10 items-center gap-2.5 whitespace-nowrap rounded bg-slate-800 px-2.5 font-medium text-sky-100"
-        >
-          <ScrollText size={18} className="shrink-0" />
-          <span className={textClass}>Auditoría</span>
-        </span>
+        {SECTIONS.map(({ id, Icon }) => (
+          <button
+            key={id}
+            onClick={() => onSectionChange(id)}
+            aria-current={id === section ? 'page' : undefined}
+            className={`flex h-10 items-center gap-2.5 whitespace-nowrap rounded px-2.5 font-medium ${id === section ? 'bg-slate-800 text-sky-100' : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'}`}
+          >
+            <Icon size={18} className="shrink-0" />
+            <span className={textClass}>{SECTION_TITLES[id]}</span>
+          </button>
+        ))}
       </nav>
       {gmActivity.length > 0 && (
         <GmList
